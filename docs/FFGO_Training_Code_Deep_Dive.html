@@ -1,0 +1,1801 @@
+<!DOCTYPE html><html><head>
+      <title>FFGO_Training_Code_Deep_Dive</title>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      
+      <link rel="stylesheet" href="file:///c:\Users\Der\.vscode\extensions\shd101wyy.markdown-preview-enhanced-0.8.25\crossnote\dependencies\katex\katex.min.css">
+      
+      
+      
+      <script type="text/javascript" src="file:///c:\Users\Der\.vscode\extensions\shd101wyy.markdown-preview-enhanced-0.8.25\crossnote\dependencies\mermaid\mermaid.min.js" charset="UTF-8"></script>
+      
+      
+      
+      <style>
+      code[class*=language-],pre[class*=language-]{color:#333;background:0 0;font-family:Consolas,"Liberation Mono",Menlo,Courier,monospace;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.4;-moz-tab-size:8;-o-tab-size:8;tab-size:8;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=language-]{padding:.8em;overflow:auto;border-radius:3px;background:#f5f5f5}:not(pre)>code[class*=language-]{padding:.1em;border-radius:.3em;white-space:normal;background:#f5f5f5}.token.blockquote,.token.comment{color:#969896}.token.cdata{color:#183691}.token.doctype,.token.macro.property,.token.punctuation,.token.variable{color:#333}.token.builtin,.token.important,.token.keyword,.token.operator,.token.rule{color:#a71d5d}.token.attr-value,.token.regex,.token.string,.token.url{color:#183691}.token.atrule,.token.boolean,.token.code,.token.command,.token.constant,.token.entity,.token.number,.token.property,.token.symbol{color:#0086b3}.token.prolog,.token.selector,.token.tag{color:#63a35c}.token.attr-name,.token.class,.token.class-name,.token.function,.token.id,.token.namespace,.token.pseudo-class,.token.pseudo-element,.token.url-reference .token.variable{color:#795da3}.token.entity{cursor:help}.token.title,.token.title .token.punctuation{font-weight:700;color:#1d3e81}.token.list{color:#ed6a43}.token.inserted{background-color:#eaffea;color:#55a532}.token.deleted{background-color:#ffecec;color:#bd2c00}.token.bold{font-weight:700}.token.italic{font-style:italic}.language-json .token.property{color:#183691}.language-markup .token.tag .token.punctuation{color:#333}.language-css .token.function,code.language-css{color:#0086b3}.language-yaml .token.atrule{color:#63a35c}code.language-yaml{color:#183691}.language-ruby .token.function{color:#333}.language-markdown .token.url{color:#795da3}.language-makefile .token.symbol{color:#795da3}.language-makefile .token.variable{color:#183691}.language-makefile .token.builtin{color:#0086b3}.language-bash .token.keyword{color:#0086b3}pre[data-line]{position:relative;padding:1em 0 1em 3em}pre[data-line] .line-highlight-wrapper{position:absolute;top:0;left:0;background-color:transparent;display:block;width:100%}pre[data-line] .line-highlight{position:absolute;left:0;right:0;padding:inherit 0;margin-top:1em;background:hsla(24,20%,50%,.08);background:linear-gradient(to right,hsla(24,20%,50%,.1) 70%,hsla(24,20%,50%,0));pointer-events:none;line-height:inherit;white-space:pre}pre[data-line] .line-highlight:before,pre[data-line] .line-highlight[data-end]:after{content:attr(data-start);position:absolute;top:.4em;left:.6em;min-width:1em;padding:0 .5em;background-color:hsla(24,20%,50%,.4);color:#f4f1ef;font:bold 65%/1.5 sans-serif;text-align:center;vertical-align:.3em;border-radius:999px;text-shadow:none;box-shadow:0 1px #fff}pre[data-line] .line-highlight[data-end]:after{content:attr(data-end);top:auto;bottom:.4em}html body{font-family:'Helvetica Neue',Helvetica,'Segoe UI',Arial,freesans,sans-serif;font-size:16px;line-height:1.6;color:#333;background-color:#fff;overflow:initial;box-sizing:border-box;word-wrap:break-word}html body>:first-child{margin-top:0}html body h1,html body h2,html body h3,html body h4,html body h5,html body h6{line-height:1.2;margin-top:1em;margin-bottom:16px;color:#000}html body h1{font-size:2.25em;font-weight:300;padding-bottom:.3em}html body h2{font-size:1.75em;font-weight:400;padding-bottom:.3em}html body h3{font-size:1.5em;font-weight:500}html body h4{font-size:1.25em;font-weight:600}html body h5{font-size:1.1em;font-weight:600}html body h6{font-size:1em;font-weight:600}html body h1,html body h2,html body h3,html body h4,html body h5{font-weight:600}html body h5{font-size:1em}html body h6{color:#5c5c5c}html body strong{color:#000}html body del{color:#5c5c5c}html body a:not([href]){color:inherit;text-decoration:none}html body a{color:#08c;text-decoration:none}html body a:hover{color:#00a3f5;text-decoration:none}html body img{max-width:100%}html body>p{margin-top:0;margin-bottom:16px;word-wrap:break-word}html body>ol,html body>ul{margin-bottom:16px}html body ol,html body ul{padding-left:2em}html body ol.no-list,html body ul.no-list{padding:0;list-style-type:none}html body ol ol,html body ol ul,html body ul ol,html body ul ul{margin-top:0;margin-bottom:0}html body li{margin-bottom:0}html body li.task-list-item{list-style:none}html body li>p{margin-top:0;margin-bottom:0}html body .task-list-item-checkbox{margin:0 .2em .25em -1.8em;vertical-align:middle}html body .task-list-item-checkbox:hover{cursor:pointer}html body blockquote{margin:16px 0;font-size:inherit;padding:0 15px;color:#5c5c5c;background-color:#f0f0f0;border-left:4px solid #d6d6d6}html body blockquote>:first-child{margin-top:0}html body blockquote>:last-child{margin-bottom:0}html body hr{height:4px;margin:32px 0;background-color:#d6d6d6;border:0 none}html body table{margin:10px 0 15px 0;border-collapse:collapse;border-spacing:0;display:block;width:100%;overflow:auto;word-break:normal;word-break:keep-all}html body table th{font-weight:700;color:#000}html body table td,html body table th{border:1px solid #d6d6d6;padding:6px 13px}html body dl{padding:0}html body dl dt{padding:0;margin-top:16px;font-size:1em;font-style:italic;font-weight:700}html body dl dd{padding:0 16px;margin-bottom:16px}html body code{font-family:Menlo,Monaco,Consolas,'Courier New',monospace;font-size:.85em;color:#000;background-color:#f0f0f0;border-radius:3px;padding:.2em 0}html body code::after,html body code::before{letter-spacing:-.2em;content:'\00a0'}html body pre>code{padding:0;margin:0;word-break:normal;white-space:pre;background:0 0;border:0}html body .highlight{margin-bottom:16px}html body .highlight pre,html body pre{padding:1em;overflow:auto;line-height:1.45;border:#d6d6d6;border-radius:3px}html body .highlight pre{margin-bottom:0;word-break:normal}html body pre code,html body pre tt{display:inline;max-width:initial;padding:0;margin:0;overflow:initial;line-height:inherit;word-wrap:normal;background-color:transparent;border:0}html body pre code:after,html body pre code:before,html body pre tt:after,html body pre tt:before{content:normal}html body blockquote,html body dl,html body ol,html body p,html body pre,html body ul{margin-top:0;margin-bottom:16px}html body kbd{color:#000;border:1px solid #d6d6d6;border-bottom:2px solid #c7c7c7;padding:2px 4px;background-color:#f0f0f0;border-radius:3px}@media print{html body{background-color:#fff}html body h1,html body h2,html body h3,html body h4,html body h5,html body h6{color:#000;page-break-after:avoid}html body blockquote{color:#5c5c5c}html body pre{page-break-inside:avoid}html body table{display:table}html body img{display:block;max-width:100%;max-height:100%}html body code,html body pre{word-wrap:break-word;white-space:pre}}.markdown-preview{width:100%;height:100%;box-sizing:border-box}.markdown-preview ul{list-style:disc}.markdown-preview ul ul{list-style:circle}.markdown-preview ul ul ul{list-style:square}.markdown-preview ol{list-style:decimal}.markdown-preview ol ol,.markdown-preview ul ol{list-style-type:lower-roman}.markdown-preview ol ol ol,.markdown-preview ol ul ol,.markdown-preview ul ol ol,.markdown-preview ul ul ol{list-style-type:lower-alpha}.markdown-preview .newpage,.markdown-preview .pagebreak{page-break-before:always}.markdown-preview pre.line-numbers{position:relative;padding-left:3.8em;counter-reset:linenumber}.markdown-preview pre.line-numbers>code{position:relative}.markdown-preview pre.line-numbers .line-numbers-rows{position:absolute;pointer-events:none;top:1em;font-size:100%;left:0;width:3em;letter-spacing:-1px;border-right:1px solid #999;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}.markdown-preview pre.line-numbers .line-numbers-rows>span{pointer-events:none;display:block;counter-increment:linenumber}.markdown-preview pre.line-numbers .line-numbers-rows>span:before{content:counter(linenumber);color:#999;display:block;padding-right:.8em;text-align:right}.markdown-preview .mathjax-exps .MathJax_Display{text-align:center!important}.markdown-preview:not([data-for=preview]) .code-chunk .code-chunk-btn-group{display:none}.markdown-preview:not([data-for=preview]) .code-chunk .status{display:none}.markdown-preview:not([data-for=preview]) .code-chunk .output-div{margin-bottom:16px}.markdown-preview .md-toc{padding:0}.markdown-preview .md-toc .md-toc-details{margin:0;padding:0;border:none}.markdown-preview .md-toc summary.md-toc-link-wrapper{cursor:pointer;list-style-position:outside}.markdown-preview .md-toc summary.md-toc-link-wrapper::marker{font-size:.85em}.markdown-preview .md-toc .md-toc-link-wrapper .md-toc-link{display:inline;padding:.25rem 0}.markdown-preview .md-toc .md-toc-link-wrapper .md-toc-link div,.markdown-preview .md-toc .md-toc-link-wrapper .md-toc-link p{display:inline}.markdown-preview .md-toc .md-toc-link-wrapper.highlighted .md-toc-link{font-weight:800}.markdown-preview .md-toc .md-toc-link-wrapper[data-level='0']{margin-left:12px}.markdown-preview .md-toc .md-toc-link-wrapper[data-level='1']{margin-left:28px}.markdown-preview .md-toc .md-toc-link-wrapper[data-level='2']{margin-left:44px}.markdown-preview .md-toc .md-toc-link-wrapper[data-level='3']{margin-left:60px}.markdown-preview .md-toc .md-toc-link-wrapper[data-level='4']{margin-left:76px}.markdown-preview .md-toc .md-toc-link-wrapper[data-level='5']{margin-left:80px}.markdown-preview a.tag,.markdown-preview a.tag:active,.markdown-preview a.tag:link,.markdown-preview a.tag:visited,.markdown-preview span.tag{display:inline-block;background-color:var(--vscode-badge-background,rgba(127,127,127,.18));color:var(--vscode-badge-foreground,currentColor);border-radius:2em;font-size:.85em;font-weight:500;padding:.05em .55em;line-height:1.5;white-space:nowrap;text-decoration:none;text-shadow:none;box-shadow:none;transition:background-color .12s ease,opacity .12s ease}.markdown-preview a.tag{cursor:pointer}.markdown-preview a.tag:focus,.markdown-preview a.tag:hover{background-color:var(--vscode-badge-background,rgba(127,127,127,.32));color:var(--vscode-badge-foreground,currentColor);opacity:.85;text-decoration:none;outline:0}.markdown-preview .wikilink-embed-content{border-left:3px solid var(--vscode-textBlockQuote-border,rgba(128,128,128,.3));background:var(--vscode-textBlockQuote-background,rgba(128,128,128,.05));margin:.5em 0;padding:.5em .75em;border-radius:0 3px 3px 0}.markdown-preview .wikilink-embed-content.wikilink-embed-error{border-left-color:var(--vscode-errorForeground,#cf222e);color:var(--vscode-errorForeground,#cf222e);font-style:italic;opacity:.8}.markdown-preview .wikilink-embed-content h1:first-child,.markdown-preview .wikilink-embed-content h2:first-child,.markdown-preview .wikilink-embed-content h3:first-child,.markdown-preview .wikilink-embed-content h4:first-child,.markdown-preview .wikilink-embed-content h5:first-child,.markdown-preview .wikilink-embed-content h6:first-child{margin-top:.25em}.markdown-preview .wikilink-embed-content .wikilink-embed-content{margin:.25em 0;padding:.25em .5em}.markdown-preview .block-id{display:none}.scrollbar-style::-webkit-scrollbar{width:8px}.scrollbar-style::-webkit-scrollbar-track{border-radius:10px;background-color:transparent}.scrollbar-style::-webkit-scrollbar-thumb{border-radius:5px;background-color:rgba(150,150,150,.66);border:4px solid rgba(150,150,150,.66);background-clip:content-box}html body[for=html-export]:not([data-presentation-mode]){position:relative;width:100%;height:100%;top:0;left:0;margin:0;padding:0;overflow:auto}html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{position:relative;top:0;min-height:100vh}@media screen and (min-width:914px){html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{padding:2em calc(50% - 457px + 2em)}}@media screen and (max-width:914px){html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{padding:2em}}@media screen and (max-width:450px){html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{font-size:14px!important;padding:1em}}@media print{html body[for=html-export]:not([data-presentation-mode]) #sidebar-toc-btn{display:none}}html body[for=html-export]:not([data-presentation-mode]) #sidebar-toc-btn{position:fixed;bottom:8px;left:8px;font-size:28px;cursor:pointer;color:inherit;z-index:99;width:32px;text-align:center;opacity:.4}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] #sidebar-toc-btn{opacity:1}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc{position:fixed;top:0;left:0;width:300px;height:100%;padding:32px 0 48px 0;font-size:14px;box-shadow:0 0 4px rgba(150,150,150,.33);box-sizing:border-box;overflow:auto;background-color:inherit}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc::-webkit-scrollbar{width:8px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc::-webkit-scrollbar-track{border-radius:10px;background-color:transparent}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc::-webkit-scrollbar-thumb{border-radius:5px;background-color:rgba(150,150,150,.66);border:4px solid rgba(150,150,150,.66);background-clip:content-box}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc a{text-decoration:none}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc{padding:0 16px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-details{margin:0;padding:0;border:none}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper .md-toc-link{display:inline;padding:.25rem 0}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper .md-toc-link div,html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper .md-toc-link p{display:inline}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper.highlighted .md-toc-link{font-weight:800}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper[data-level='0']{padding-left:0}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper[data-level='1']{padding-left:16px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper[data-level='2']{padding-left:32px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper[data-level='3']{padding-left:48px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper[data-level='4']{padding-left:64px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper[data-level='5']{padding-left:80px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .markdown-preview{left:300px;width:calc(100% - 300px);padding:2em calc(50% - 457px - 300px / 2);margin:0;box-sizing:border-box}@media screen and (max-width:1274px){html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .markdown-preview{padding:2em}}@media screen and (max-width:450px){html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .markdown-preview{width:100%}}html body[for=html-export]:not([data-presentation-mode]):not([html-show-sidebar-toc]) .markdown-preview{left:50%;transform:translateX(-50%)}html body[for=html-export]:not([data-presentation-mode]):not([html-show-sidebar-toc]) .md-sidebar-toc{display:none}
+/* Please visit the URL below for more information: */
+/*   https://shd101wyy.github.io/markdown-preview-enhanced/#/customize-css */
+
+      </style>
+      <script type="text/javascript">
+  document.addEventListener("DOMContentLoaded", function () {
+    // your code here
+  });
+</script>
+    </head>
+    <body for="html-export">
+      <div class="crossnote markdown-preview  ">
+      
+<h1 id="ffgo-训练代码完整深入讲解">FFGO 训练代码完整深入讲解 </h1>
+<blockquote>
+<p><strong>模型</strong>: Wan2.2-TI2V-5B + LoRA rank=128<br>
+<strong>框架</strong>: VideoX-Fun（阿里 Wan 系列视频生成模型训练框架）<br>
+<strong>训练模式</strong>: TI2V (Text+Image to Video), <code>boundary_type=full</code> (单Transformer)</p>
+</blockquote>
+<hr>
+<h2 id="目录">目录 </h2>
+<ol>
+<li><a href="#1-videox-fun-%E6%A1%86%E6%9E%B6%E4%BB%8B%E7%BB%8D">VideoX-Fun 框架介绍</a></li>
+<li><a href="#2-%E8%AE%AD%E7%BB%83%E4%BB%A3%E7%A0%81%E6%96%87%E4%BB%B6%E6%B8%85%E5%8D%95%E4%B8%8E%E4%BD%9C%E7%94%A8">训练代码文件清单与作用</a></li>
+<li><a href="#3-%E6%95%B4%E4%BD%93%E8%AE%AD%E7%BB%83%E6%B5%81%E7%A8%8B%E5%85%A8%E6%99%AF%E5%9B%BE">整体训练流程全景图</a></li>
+<li><a href="#4-%E6%95%B0%E6%8D%AE%E5%8A%A0%E8%BD%BD%E4%B8%8E%E5%A4%84%E7%90%86%E8%AF%A6%E8%A7%A3">数据加载与处理详解</a></li>
+<li><a href="#5-bucket-%E9%87%87%E6%A0%B7%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3">Bucket 采样机制详解</a></li>
+<li><a href="#6-%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84%E4%B8%8E-lora-%E6%B3%A8%E5%85%A5">模型架构与 LoRA 注入</a></li>
+<li><a href="#7-%E8%AE%AD%E7%BB%83%E5%BE%AA%E7%8E%AF%E4%B8%8E-loss-%E8%AE%A1%E7%AE%97">训练循环与 Loss 计算</a>
+<ul>
+<li><a href="#73-loss-%E5%87%BD%E6%95%B0%E6%B7%B1%E5%BA%A6%E8%AE%B2%E8%A7%A3">7.3 Loss 函数深度讲解</a>
+<ul>
+<li><a href="#731-%E6%95%B0%E6%8D%AE%E7%BB%B4%E5%BA%A6%E5%85%A8%E6%99%AF">7.3.1 数据维度全景</a></li>
+<li><a href="#732-loss-%E8%AE%A1%E7%AE%97%E5%AF%B9%E6%89%80%E6%9C%89%E7%BB%B4%E5%BA%A6%E5%81%9A-mse-%E5%B9%B3%E5%9D%87">7.3.2 Loss 计算：对所有维度做 MSE 平均</a></li>
+<li><a href="#733-%E5%8F%AF%E8%A7%86%E5%8C%96%E4%B8%80%E4%B8%AA-loss-%E5%80%BC%E5%8C%85%E5%90%AB%E4%BA%86%E4%BB%80%E4%B9%88">7.3.3 可视化：一个 Loss 值包含了什么</a></li>
+<li><a href="#734-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%E6%A2%AF%E5%BA%A6%E5%A6%82%E4%BD%95%E6%B5%81%E5%8A%A8">7.3.4 反向传播：梯度如何流动</a></li>
+<li><a href="#735-%E7%A6%BB%E7%BE%A4%E5%80%BC%E8%BF%87%E6%BB%A4-threshold50-%E7%9A%84%E4%BD%9C%E7%94%A8">7.3.5 离群值过滤的作用</a></li>
+<li><a href="#736-%E6%97%B6%E9%97%B4%E6%AD%A5%E6%9D%83%E9%87%8D-weighting-%E7%9A%84%E4%BD%9C%E7%94%A8">7.3.6 时间步权重的作用</a></li>
+<li><a href="#737-flow-matching-loss-%E7%9A%84%E7%89%A9%E7%90%86%E5%90%AB%E4%B9%89">7.3.7 Flow Matching Loss 的物理含义</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#8-%E9%AA%8C%E8%AF%81%E4%B8%8E-checkpoint-%E4%BF%9D%E5%AD%98">验证与 Checkpoint 保存</a></li>
+<li><a href="#9-%E5%88%86%E8%BE%A8%E7%8E%87%E4%B8%8E%E5%B8%A7%E9%95%BF%E4%BB%A3%E7%A0%81%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88%E4%BD%A0%E8%BF%98%E9%9C%80%E8%A6%81%E5%81%9A%E4%BB%80%E4%B9%88">分辨率与帧长：代码做了什么、你还需要做什么</a>
+<ul>
+<li><a href="#94-%E4%B8%A4%E6%AC%A1-resize-%E6%B7%B1%E5%BA%A6%E8%A7%A3%E6%9E%90%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E4%B8%80%E6%AC%A1%E5%88%B0%E4%BD%8D">9.4 两次 Resize 深度解析</a></li>
+<li><a href="#95-bucket-%E7%BC%A9%E6%94%BE%E6%9C%BA%E5%88%B6%E8%AF%A6%E8%A7%A3video_sample_size-%E7%9A%84%E4%BD%9C%E7%94%A8">9.5 Bucket 缩放机制详解</a></li>
+<li><a href="#96-%E6%9C%80%E7%BB%88%E8%AE%AD%E7%BB%83%E5%88%86%E8%BE%A8%E7%8E%87%E5%88%B0%E5%BA%95%E6%98%AF%E5%A4%9A%E5%B0%91%E6%98%AF%E7%94%B1%E4%BB%80%E4%B9%88%E5%8F%82%E6%95%B0%E5%86%B3%E5%AE%9A%E7%9A%84">9.6 最终训练分辨率到底是多少？</a></li>
+<li><a href="#97-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%80%E5%AE%9A%E8%A6%81%E4%B8%A4%E6%AC%A1-resize%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E7%9B%B4%E6%8E%A5%E4%BB%8E%E5%8E%9F%E5%A7%8B%E5%88%86%E8%BE%A8%E7%8E%87%E5%88%86%E6%A1%B6">9.7 为什么一定要两次 Resize？</a></li>
+<li><a href="#98-%E5%AE%98%E6%96%B9-11-%E4%B8%AA%E8%AE%AD%E7%BB%83%E7%A4%BA%E4%BE%8B%E7%9A%84%E5%AE%9E%E9%99%85%E5%8F%82%E6%95%B0">9.8 官方 11 个训练示例的实际参数</a></li>
+<li><a href="#99-%E5%88%86%E8%BE%A8%E7%8E%87%E8%BD%AC%E6%8D%A2%E9%80%9F%E6%9F%A5%E8%A1%A8">9.9 分辨率转换速查表</a></li>
+<li><a href="#910-%E6%9C%80%E7%BB%88%E7%A1%AE%E8%AE%A4%E4%BD%A0%E7%9A%84%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E7%9A%84%E5%88%86%E8%BE%A8%E7%8E%87%E6%98%AF%E7%BB%9F%E4%B8%80%E7%9A%84%E8%BF%98%E6%98%AF%E5%90%84%E4%B8%8D%E7%9B%B8%E5%90%8C%E7%9A%84">9.10 训练数据的分辨率是统一的还是各不相同的？</a></li>
+</ul>
+</li>
+<li><a href="#10-%E9%99%84%E5%BD%95%E5%85%B3%E9%94%AE%E4%BB%A3%E7%A0%81%E9%80%9F%E6%9F%A5">附录：关键代码速查</a></li>
+</ol>
+<hr>
+<h2 id="1-videox-fun-框架介绍">1. VideoX-Fun 框架介绍 </h2>
+<h3 id="11-什么是-videox-fun">1.1 什么是 VideoX-Fun？ </h3>
+<p><strong>VideoX-Fun</strong> 是 FFGO 论文作者团队（也是阿里 Wan 系列模型的开源社区贡献者）开发的一个<strong>视频生成模型训练和推理框架</strong>。它不是阿里官方的 Wan 训练框架，而是社区开发的功能更丰富的第三方框架。</p>
+<div class="mermaid">graph TB
+    subgraph "VideoX-Fun 框架能力"
+        A["支持多种模型"] --&gt; A1["Wan2.1 T2V/I2V"]
+        A --&gt; A2["Wan2.2 T2V/I2V/TI2V/S2V"]
+        A --&gt; A3["CogVideoX"]
+        A --&gt; A4["Flux"]
+        A --&gt; A5["QwenImage"]
+        
+        B["训练能力"] --&gt; B1["LoRA 微调"]
+        B --&gt; B2["Full Fine-tuning"]
+        B --&gt; B3["Control 训练"]
+        B --&gt; B4["Reward LoRA"]
+        
+        C["推理能力"] --&gt; C1["标准推理"]
+        C --&gt; C2["Inpaint 推理"]
+        C --&gt; C3["Control 推理"]
+        C --&gt; C4["VACE 推理"]
+        
+        D["数据处理"] --&gt; D1["Bucket 采样"]
+        D --&gt; D2["多分辨率训练"]
+        D --&gt; D3["视频 Caption"]
+    end
+</div><h3 id="12-为什么-ffgo-使用-videox-fun">1.2 为什么 FFGO 使用 VideoX-Fun？ </h3>
+<table>
+<thead>
+<tr>
+<th>原因</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>原生支持 Wan2.2</strong></td>
+<td>VideoX-Fun 是最早支持 Wan2.2 系列模型的第三方框架之一</td>
+</tr>
+<tr>
+<td><strong>灵活的 LoRA 支持</strong></td>
+<td>支持自定义 LoRA 目标模块（k, v, q, o, ffn.0, ffn.2）</td>
+</tr>
+<tr>
+<td><strong>TI2V 训练模式</strong></td>
+<td>专门支持 Wan2.2 TI2V 5B 的 Text+Image to Video 训练</td>
+</tr>
+<tr>
+<td><strong>Bucket 采样</strong></td>
+<td>支持多宽高比混合训练，自动分组</td>
+</tr>
+<tr>
+<td><strong>MoE 分界训练</strong></td>
+<td>支持 Wan2.2 I2V-A14B 的高低噪声双 Transformer 分别训练</td>
+</tr>
+<tr>
+<td><strong>内存优化</strong></td>
+<td>支持 gradient checkpointing、low_vram、VAE mini batch</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13-项目目录结构">1.3 项目目录结构 </h3>
+<pre data-role="codeBlock" data-info="" class="language-text"><code>FFGO-Video-Customization/
+├── VideoX-Fun/                        # ← VideoX-Fun 框架核心
+│   ├── config/wan2.2/
+│   │   ├── wan_civitai_5b.yaml        # TI2V-5B 模型配置
+│   │   └── wan_civitai_i2v.yaml       # I2V-14B 模型配置
+│   ├── scripts/wan2.2/
+│   │   ├── train_lora_transition.py   # ★ 核心训练脚本（5B TI2V）
+│   │   ├── train_lora_transition_14b.py  # 14B I2V 训练脚本
+│   │   └── train_lora_transition.sh   # 训练启动 Shell
+│   ├── videox_fun/
+│   │   ├── data/
+│   │   │   ├── dataset_transition.py  # ★ 训练数据集类
+│   │   │   └── bucket_sampler.py      # ★ Bucket 采样器
+│   │   ├── models/
+│   │   │   ├── wan_transformer3d.py   # Wan DiT Transformer
+│   │   │   ├── wan_vae.py             # VAE (3D Autoencoder)
+│   │   │   ├── wan_vae3_8.py          # VAE 3.8 版本（TI2V 5B 使用）
+│   │   │   └── wan_text_encoder.py    # T5 文本编码器
+│   │   ├── pipeline/
+│   │   │   ├── pipeline_wan2_2_ti2v.py  # TI2V Pipeline
+│   │   │   └── pipeline_wan2_2.py       # 基础 Pipeline
+│   │   └── utils/
+│   │       ├── lora_utils_select.py   # ★ LoRA 创建/合并/卸载
+│   │       ├── discrete_sampler.py    # 时间步采样器
+│   │       └── utils.py               # 工具函数
+│   └── ...
+├── Data/train/                        # 官方训练数据（11个示例）
+├── combine_materials.py               # 拼合首帧制作工具
+└── ...
+</code></pre><hr>
+<h2 id="2-训练代码文件清单与作用">2. 训练代码文件清单与作用 </h2>
+<h3 id="21-核心代码文件标记">2.1 核心代码文件（★标记） </h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>行数</th>
+<th>核心作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>train_lora_transition.py</code></strong> ★</td>
+<td>~2030</td>
+<td>训练主脚本：参数解析、模型加载、训练循环、loss计算、checkpoint保存</td>
+</tr>
+<tr>
+<td><strong><code>dataset_transition.py</code></strong> ★</td>
+<td>~990</td>
+<td>数据集类：读取 JSON 元数据、加载视频/图像、resize处理、前4帧替换为参考图像</td>
+</tr>
+<tr>
+<td><strong><code>bucket_sampler.py</code></strong> ★</td>
+<td>~390</td>
+<td>Bucket 采样器：按宽高比分桶、确保同 batch 内宽高比一致</td>
+</tr>
+<tr>
+<td><strong><code>lora_utils_select.py</code></strong> ★</td>
+<td>~860</td>
+<td>LoRA 模块定义、网络创建、权重合并/卸载</td>
+</tr>
+<tr>
+<td><strong><code>pipeline_wan2_2_ti2v.py</code></strong> ★</td>
+<td>~730</td>
+<td>TI2V 推理 Pipeline：文本编码、VAE编解码、去噪循环</td>
+</tr>
+<tr>
+<td><strong><code>discrete_sampler.py</code></strong></td>
+<td>~52</td>
+<td>时间步索引采样（支持分布式 uniform sampling）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-辅助配置文件">2.2 辅助/配置文件 </h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wan_civitai_5b.yaml</code></td>
+<td>TI2V 5B 模型配置（VAE类型、压缩比、Transformer结构、调度器参数）</td>
+</tr>
+<tr>
+<td><code>wan_civitai_i2v.yaml</code></td>
+<td>I2V 14B 模型配置（MoE分界、两个Transformer子路径）</td>
+</tr>
+<tr>
+<td><code>train_lora_transition.sh</code></td>
+<td>训练启动 Shell 脚本，设置环境变量和 accelerate 命令</td>
+</tr>
+<tr>
+<td><code>train_lora_transition_14b.sh</code></td>
+<td>14B 版本的启动脚本（含 <code>--boundary_type=high/low</code> 分别训练）</td>
+</tr>
+<tr>
+<td><code>pipeline_wan2_2.py</code></td>
+<td>Wan2.2 基础 Pipeline（I2V/T2V 使用）</td>
+</tr>
+<tr>
+<td><code>wan_transformer3d.py</code></td>
+<td>Wan 3D DiT Transformer 模型定义</td>
+</tr>
+<tr>
+<td><code>wan_vae3_8.py</code></td>
+<td>TI2V 5B 使用的 VAE 3.8 版本（空间压缩比=16）</td>
+</tr>
+<tr>
+<td><code>utils.py</code></td>
+<td><code>get_image_to_video_latent()</code> 等工具函数</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23-你的项目级文件在-ffgo-目录上层">2.3 你的项目级文件（在 FFGO 目录上层） </h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train_ffgo_videoxfun.sh</code></td>
+<td>你的训练启动脚本（在远程服务器上，本地未见）</td>
+</tr>
+<tr>
+<td><code>configs/train_ffgo.yaml</code></td>
+<td>你的训练配置（模型路径、数据路径、rank等）</td>
+</tr>
+<tr>
+<td><code>configs/platforms.yaml</code></td>
+<td>平台配置（H800/RTX5090 的不同路径）</td>
+</tr>
+<tr>
+<td><code>slurm/train_ffgo_videoxfun.sbatch</code></td>
+<td>Slurm 批处理提交脚本</td>
+</tr>
+<tr>
+<td><code>scripts/train.sh</code></td>
+<td>配置解析器，读取 YAML 并调用 train_ffgo_videoxfun.sh</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="3-整体训练流程全景图">3. 整体训练流程全景图 </h2>
+<div class="mermaid">flowchart TD
+    subgraph INIT["1. 初始化阶段"]
+        A1["解析命令行参数"] --&gt; A2["加载 YAML 配置\n(wan_civitai_5b.yaml)"]
+        A2 --&gt; A3["加载模型组件\nVAE + T5 TextEncoder + DiT Transformer"]
+        A3 --&gt; A4["冻结基座模型\nvae.requires_grad=False\ntext_encoder.requires_grad=False\ntransformer.requires_grad=False"]
+        A4 --&gt; A5["创建 LoRA 网络\nrank=128, alpha=128\n目标模块: k,v,q,o,ffn.0,ffn.2"]
+        A5 --&gt; A6["将 LoRA 注入 Transformer\n替换 forward 方法"]
+    end
+
+    subgraph DATA["2. 数据准备阶段"]
+        B1["ImageVideoDataset\n加载 train_data.json"] --&gt; B2["对每个样本:\n1. decord 读取视频帧\n2. resize_frame(短边→1024)\n3. 前4帧替换为 I_mix\n4. cv2.resize(1280×720)"]
+        B2 --&gt; B3["AspectRatioBatchImageVideoSampler\n按宽高比分配到 Bucket"]
+        B3 --&gt; B4["collate_fn\n1. 计算 bucket 目标尺寸\n2. Resize+CenterCrop\n3. Normalize(0.5, 0.5)\n4. 构造 mask (首帧保留/后续帧生成)"]
+    end
+
+    subgraph TRAIN["3. 训练循环 (每个 step)"]
+        C1["VAE Encode\npixel → latent\n(81帧, H, W, 3) → (48ch, 21步, H/16, W/16)"] --&gt; C2["Flow Matching\n添加噪声: z_t = (1-σ)z_0 + σ·ε"]
+        C2 --&gt; C3["DiT Transformer Forward\n预测噪声 ε_θ(z_t, t, text_embeds)"]
+        C3 --&gt; C4["Custom MSE Loss\nL = weighted_mse(ε_θ, ε_true)\n+ 可选 motion_sub_loss"]
+        C4 --&gt; C5["Backward + Gradient Clip\n+ Optimizer Step"]
+    end
+
+    subgraph VAL["4. 验证与保存"]
+        D1{"global_step %\nvalidation_steps == 0?"} --&gt;|"是"| D2["log_validation\n加载 LoRA → 推理 → 保存样本视频"]
+        D1 --&gt;|"否"| D3{"global_step %\ncheckpointing_steps == 0?"}
+        D3 --&gt;|"是"| D4["保存 LoRA 权重\ncheckpoint-{step}.safetensors"]
+        D3 --&gt;|"否"| D5["继续训练"]
+    end
+
+    INIT --&gt; DATA
+    DATA --&gt; TRAIN
+    TRAIN --&gt; VAL
+    VAL --&gt;|"未达 max_train_steps"| TRAIN
+    VAL --&gt;|"达到 max_train_steps"| END["✅ 训练结束"]
+
+    style INIT fill:#e3f2fd
+    style DATA fill:#fff3cd
+    style TRAIN fill:#d4edda
+    style VAL fill:#f3e5f5
+</div><h3 id="31-各阶段输入输出">3.1 各阶段输入输出 </h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>输入</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>初始化</strong></td>
+<td>YAML 配置 + 预训练权重路径</td>
+<td>加载好的模型组件 + 注入 LoRA 的 Transformer</td>
+</tr>
+<tr>
+<td><strong>数据准备</strong></td>
+<td><code>train_data.json</code> + 视频文件 + 拼合首帧图像</td>
+<td>经过 resize/normalize 的 batch: <code>pixel_values [B, 81, 3, H_b, W_b]</code> + <code>text</code> + <code>mask</code></td>
+</tr>
+<tr>
+<td><strong>VAE 编码</strong></td>
+<td><code>pixel_values [B, 3, 81, H_b, W_b]</code></td>
+<td><code>latents [B, 48, 21, H_b/16, W_b/16]</code></td>
+</tr>
+<tr>
+<td><strong>扩散训练</strong></td>
+<td><code>latents</code> + <code>text_embeds</code> + <code>timesteps</code></td>
+<td><code>loss</code> (标量)</td>
+</tr>
+<tr>
+<td><strong>验证</strong></td>
+<td>验证 prompt + 验证图像</td>
+<td>生成的样本视频 (.mp4)</td>
+</tr>
+<tr>
+<td><strong>保存</strong></td>
+<td>LoRA 网络 state_dict</td>
+<td><code>checkpoint-{step}.safetensors</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="4-数据加载与处理详解">4. 数据加载与处理详解 </h2>
+<h3 id="41-训练数据集的格式">4.1 训练数据集的格式 </h3>
+<p>训练数据由两部分组成：</p>
+<ul>
+<li><strong><code>train_data.json</code></strong>: 元数据文件，JSON 数组</li>
+<li><strong>视频文件 + 拼合首帧图像</strong>: 存放在 <code>train_data_dir</code> 目录下</li>
+</ul>
+<pre data-role="codeBlock" data-info="json" class="language-json json"><code><span class="token punctuation">[</span>
+  <span class="token punctuation">{</span>
+    <span class="token property">"file_path"</span><span class="token operator">:</span> <span class="token string">"videos/11.mp4"</span><span class="token punctuation">,</span>
+    <span class="token property">"text"</span><span class="token operator">:</span> <span class="token string">"ad23r2 the camera view suddenly changes. A fascinating demonstration..."</span><span class="token punctuation">,</span>
+    <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"video"</span><span class="token punctuation">,</span>
+    <span class="token property">"image_path"</span><span class="token operator">:</span> <span class="token string">"/path/to/combined_images/video_11_combined.png"</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">]</span>
+</code></pre><h3 id="42-imagevideodataset-的处理流程">4.2 ImageVideoDataset 的处理流程 </h3>
+<p>以下是 <code>dataset_transition.py</code> 中 <code>ImageVideoDataset.get_batch()</code> 的完整处理链路：</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token comment"># ====== Step 1: 读取视频 ======</span>
+<span class="token keyword keyword-with">with</span> VideoReader_contextmanager<span class="token punctuation">(</span>video_dir<span class="token punctuation">)</span> <span class="token keyword keyword-as">as</span> video_reader<span class="token punctuation">:</span>
+    batch_index <span class="token operator">=</span> np<span class="token punctuation">.</span>linspace<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> clip_length<span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">81</span><span class="token punctuation">,</span> dtype<span class="token operator">=</span><span class="token builtin">int</span><span class="token punctuation">)</span>
+    pixel_values <span class="token operator">=</span> video_reader<span class="token punctuation">.</span>get_batch<span class="token punctuation">(</span>batch_index<span class="token punctuation">)</span>  <span class="token comment"># (81, H, W, 3)</span>
+
+<span class="token comment"># ====== Step 2: 读取参考图像 ======</span>
+ref_image <span class="token operator">=</span> Image<span class="token punctuation">.</span><span class="token builtin">open</span><span class="token punctuation">(</span>data_info<span class="token punctuation">[</span><span class="token string">'image_path'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">.</span>convert<span class="token punctuation">(</span><span class="token string">'RGB'</span><span class="token punctuation">)</span>
+ref_image <span class="token operator">=</span> np<span class="token punctuation">.</span>array<span class="token punctuation">(</span>ref_image<span class="token punctuation">)</span>
+
+<span class="token comment"># ====== Step 3: 逐帧处理 ======</span>
+larger_side <span class="token operator">=</span> <span class="token builtin">max</span><span class="token punctuation">(</span><span class="token builtin">min</span><span class="token punctuation">(</span><span class="token number">1024</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token builtin">min</span><span class="token punctuation">(</span><span class="token number">1024</span><span class="token punctuation">)</span><span class="token punctuation">)</span>  <span class="token comment"># = 1024</span>
+
+<span class="token keyword keyword-for">for</span> i <span class="token keyword keyword-in">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token number">81</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    frame <span class="token operator">=</span> pixel_values<span class="token punctuation">[</span>i<span class="token punctuation">]</span>                              <span class="token comment"># 例如 (480, 832, 3)</span>
+    
+    <span class="token comment"># 3a. resize_frame: 短边缩放到 larger_side</span>
+    <span class="token comment">#     如果短边 &lt; 1024 → 不做任何操作（返回原帧）</span>
+    <span class="token comment">#     如果短边 &gt; 1024 → 等比缩放到短边=1024</span>
+    resized_frame <span class="token operator">=</span> resize_frame<span class="token punctuation">(</span>frame<span class="token punctuation">,</span> <span class="token number">1024</span><span class="token punctuation">)</span>            <span class="token comment"># → (480, 832, 3) 不变</span>
+    
+    <span class="token comment"># 3b. 前 4 帧替换为参考图像 (关键！)</span>
+    <span class="token keyword keyword-if">if</span> i <span class="token operator">&lt;</span> <span class="token number">4</span><span class="token punctuation">:</span>
+        resized_frame <span class="token operator">=</span> ref_image                        <span class="token comment"># I_mix 拼合首帧</span>
+    
+    <span class="token comment"># 3c. 强制 resize 到 (width=1280, height=720)</span>
+    resized_frame <span class="token operator">=</span> cv2<span class="token punctuation">.</span>resize<span class="token punctuation">(</span>resized_frame<span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">1280</span><span class="token punctuation">,</span> <span class="token number">720</span><span class="token punctuation">)</span><span class="token punctuation">)</span>  <span class="token comment"># → (720, 1280, 3)</span>
+
+pixel_values <span class="token operator">=</span> np<span class="token punctuation">.</span>array<span class="token punctuation">(</span>resized_frames<span class="token punctuation">)</span>  <span class="token comment"># (81, 720, 1280, 3)</span>
+</code></pre><div class="mermaid">flowchart LR
+    subgraph "视频原始帧 (81帧)"
+        F0["帧0"] --&gt; F1["帧1"] --&gt; F2["帧2"] --&gt; F3["帧3"] --&gt; F4["帧4"] --&gt; F5["..."] --&gt; F80["帧80"]
+    end
+    
+    subgraph "处理后 (81帧)"
+        R0["帧0 = I_mix 参考图"] --&gt; R1["帧1 = I_mix 参考图"]
+        R1 --&gt; R2["帧2 = I_mix 参考图"]
+        R2 --&gt; R3["帧3 = I_mix 参考图"]
+        R3 --&gt; R4["帧4 = 原始视频帧4"]
+        R4 --&gt; R5["..."] --&gt; R80["帧80 = 原始视频帧80"]
+    end
+    
+    F0 -.-&gt;|"替换"| R0
+    F1 -.-&gt;|"替换"| R1
+    F2 -.-&gt;|"替换"| R2
+    F3 -.-&gt;|"替换"| R3
+    F4 -.-&gt;|"保留"| R4
+    F80 -.-&gt;|"保留"| R80
+</div><blockquote>
+<p><strong>为什么前 4 帧要被替换为 I_mix？</strong> 这与 Wan2.2 VAE 的时间压缩比=4 直接相关。VAE 将每 4 帧压缩为 1 个 latent 时间步。让模型看到"前 4 帧=拼贴首帧 → 后续帧=正常视频"，就是在教模型"从拼贴首帧过渡到正常视频"的行为。</p>
+</blockquote>
+<h3 id="43-collate_fn-中的二次处理">4.3 collate_fn 中的二次处理 </h3>
+<p>在 <code>train_lora_transition.py</code> 的 <code>collate_fn()</code> 中（约第 1184 行），数据会经历第二次 transform：</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token comment"># ====== Bucket resize ======</span>
+<span class="token comment"># 1. 计算 batch 内视频的宽高比，找到最近的 bucket</span>
+closest_size<span class="token punctuation">,</span> closest_ratio <span class="token operator">=</span> get_closest_ratio<span class="token punctuation">(</span>h<span class="token punctuation">,</span> w<span class="token punctuation">,</span> ratios<span class="token operator">=</span>aspect_ratio_sample_size<span class="token punctuation">)</span>
+<span class="token comment"># 例如: (720, 1280) → ratio=1.78 → closest_ratio="1.75" → closest_size=[672, 384] (按512基准)</span>
+
+<span class="token comment"># 2. 按比例缩放</span>
+<span class="token keyword keyword-if">if</span> closest_size<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">/</span> h <span class="token operator">&gt;</span> closest_size<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">/</span> w<span class="token punctuation">:</span>
+    resize_size <span class="token operator">=</span> closest_size<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token builtin">int</span><span class="token punctuation">(</span>w <span class="token operator">*</span> closest_size<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">/</span> h<span class="token punctuation">)</span>
+<span class="token keyword keyword-else">else</span><span class="token punctuation">:</span>
+    resize_size <span class="token operator">=</span> <span class="token builtin">int</span><span class="token punctuation">(</span>h <span class="token operator">*</span> closest_size<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">/</span> w<span class="token punctuation">)</span><span class="token punctuation">,</span> closest_size<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>
+
+<span class="token comment"># 3. Resize + CenterCrop + Normalize</span>
+transform <span class="token operator">=</span> transforms<span class="token punctuation">.</span>Compose<span class="token punctuation">(</span><span class="token punctuation">[</span>
+    transforms<span class="token punctuation">.</span>Resize<span class="token punctuation">(</span>resize_size<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    transforms<span class="token punctuation">.</span>CenterCrop<span class="token punctuation">(</span>closest_size<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    transforms<span class="token punctuation">.</span>Normalize<span class="token punctuation">(</span>mean<span class="token operator">=</span><span class="token punctuation">[</span><span class="token number">0.5</span><span class="token punctuation">,</span> <span class="token number">0.5</span><span class="token punctuation">,</span> <span class="token number">0.5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> std<span class="token operator">=</span><span class="token punctuation">[</span><span class="token number">0.5</span><span class="token punctuation">,</span> <span class="token number">0.5</span><span class="token punctuation">,</span> <span class="token number">0.5</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">]</span><span class="token punctuation">)</span>
+</code></pre><blockquote>
+<p><strong>注意</strong>: 当启用 <code>--random_hw_adapt</code> 和 <code>--training_with_video_token_length</code> 时，bucket 目标尺寸还会乘以 <code>random_downsample_ratio</code>（0.75~3 之间随机采样），使实际训练分辨率动态变化。</p>
+</blockquote>
+<hr>
+<h2 id="5-bucket-采样机制详解">5. Bucket 采样机制详解 </h2>
+<h3 id="51-什么是-bucket为什么需要它">5.1 什么是 Bucket？为什么需要它？ </h3>
+<p><strong>问题背景</strong>：视频生成模型的 DiT Transformer 要求同一 batch 内所有样本的 latent 尺寸（H×W×T）完全一致。但如果训练数据中的视频宽高比各不相同（16:9横屏、1:1方形、9:16竖屏...），直接 resize 到同一尺寸会导致严重变形。</p>
+<p><strong>Bucket 解决方案</strong>：</p>
+<ul>
+<li>预定义一组标准宽高比的"桶"（buckets）</li>
+<li>将每个视频按宽高比分配到最接近的桶</li>
+<li>同一桶内的视频具有相同/相近的宽高比</li>
+<li>当某个桶积累了 batch_size 个样本时，作为一个 batch 输出</li>
+</ul>
+<div class="mermaid">flowchart TD
+    subgraph "输入视频 (不同宽高比)"
+        V1["视频1\n480×480\nratio=1.0"]
+        V2["视频2\n832×480\nratio=1.73"]
+        V3["视频3\n856×480\nratio=1.78"]
+        V4["视频4\n480×856\nratio=0.56"]
+        V5["视频5\n960×540\nratio=1.78"]
+        V6["视频6\n640×480\nratio=1.33"]
+    end
+
+    subgraph "Bucket 分组"
+        B1["Bucket '1.0'\n[512×512]\n→ 视频1 ✓"]
+        B2["Bucket '1.75'\n[672×384]\n→ 视频2 ✓"]
+        B3["Bucket '1.78'\n[912×512]\n→ 视频3 ✓, 视频5 ✓"]
+        B4["Bucket '0.57'\n[384×672]\n→ 视频4 ✓"]
+        B5["Bucket '1.29'\n[576×448]\n→ 视频6 ✓"]
+    end
+
+    V1 --&gt; B1
+    V2 --&gt; B2
+    V3 --&gt; B3
+    V5 --&gt; B3
+    V4 --&gt; B4
+    V6 --&gt; B5
+
+    B3 --&gt;|"攒够 batch_size=4 个? 不够"| WAIT["等待更多样本..."]
+    B1 --&gt;|"攒够 4 个? 不够"| WAIT
+
+    style B3 fill:#d4edda
+</div><h3 id="52-bucket-在代码中的实现">5.2 Bucket 在代码中的实现 </h3>
+<p>关键代码路径：<code>bucket_sampler.py</code> → <code>AspectRatioBatchImageVideoSampler</code></p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token comment"># 预定义的 bucket 宽高比（以 512 为基准）</span>
+ASPECT_RATIO_512 <span class="token operator">=</span> <span class="token punctuation">{</span>
+    <span class="token string">'0.57'</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">384.0</span><span class="token punctuation">,</span> <span class="token number">672.0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>   <span class="token comment"># 竖屏 ~9:16</span>
+    <span class="token string">'1.0'</span><span class="token punctuation">:</span>  <span class="token punctuation">[</span><span class="token number">512.0</span><span class="token punctuation">,</span> <span class="token number">512.0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>   <span class="token comment"># 正方形 1:1</span>
+    <span class="token string">'1.29'</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">576.0</span><span class="token punctuation">,</span> <span class="token number">448.0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>   <span class="token comment"># 4:3 横屏</span>
+    <span class="token string">'1.75'</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">672.0</span><span class="token punctuation">,</span> <span class="token number">384.0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>   <span class="token comment"># 16:9 横屏</span>
+    <span class="token string">'1.78'</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">912.0</span><span class="token punctuation">,</span> <span class="token number">512.0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>   <span class="token comment"># 16:9 横屏 (较大)</span>
+    <span class="token comment"># ... 共 33 个 bucket</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment"># 采样逻辑</span>
+<span class="token keyword keyword-for">for</span> idx <span class="token keyword keyword-in">in</span> sampler<span class="token punctuation">:</span>
+    <span class="token comment"># 1. 用 cv2.VideoCapture 读取视频实际宽高</span>
+    cap <span class="token operator">=</span> cv2<span class="token punctuation">.</span>VideoCapture<span class="token punctuation">(</span>video_dir<span class="token punctuation">)</span>
+    width <span class="token operator">=</span> <span class="token builtin">int</span><span class="token punctuation">(</span>cap<span class="token punctuation">.</span>get<span class="token punctuation">(</span>cv2<span class="token punctuation">.</span>CAP_PROP_FRAME_WIDTH<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    height <span class="token operator">=</span> <span class="token builtin">int</span><span class="token punctuation">(</span>cap<span class="token punctuation">.</span>get<span class="token punctuation">(</span>cv2<span class="token punctuation">.</span>CAP_PROP_FRAME_HEIGHT<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    ratio <span class="token operator">=</span> height <span class="token operator">/</span> width
+    
+    <span class="token comment"># 2. 找到最近的宽高比 bucket</span>
+    closest_ratio <span class="token operator">=</span> <span class="token builtin">min</span><span class="token punctuation">(</span>aspect_ratios<span class="token punctuation">.</span>keys<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+                        key<span class="token operator">=</span><span class="token keyword keyword-lambda">lambda</span> r<span class="token punctuation">:</span> <span class="token builtin">abs</span><span class="token punctuation">(</span><span class="token builtin">float</span><span class="token punctuation">(</span>r<span class="token punctuation">)</span> <span class="token operator">-</span> ratio<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    
+    <span class="token comment"># 3. 放入对应 bucket</span>
+    bucket <span class="token operator">=</span> self<span class="token punctuation">.</span>bucket<span class="token punctuation">[</span><span class="token string">'video'</span><span class="token punctuation">]</span><span class="token punctuation">[</span>closest_ratio<span class="token punctuation">]</span>
+    bucket<span class="token punctuation">.</span>append<span class="token punctuation">(</span>idx<span class="token punctuation">)</span>
+    
+    <span class="token comment"># 4. 攒够 batch_size 就 yield</span>
+    <span class="token keyword keyword-if">if</span> <span class="token builtin">len</span><span class="token punctuation">(</span>bucket<span class="token punctuation">)</span> <span class="token operator">==</span> self<span class="token punctuation">.</span>batch_size<span class="token punctuation">:</span>
+        <span class="token keyword keyword-yield">yield</span> bucket<span class="token punctuation">[</span><span class="token punctuation">:</span><span class="token punctuation">]</span>
+        <span class="token keyword keyword-del">del</span> bucket<span class="token punctuation">[</span><span class="token punctuation">:</span><span class="token punctuation">]</span>
+</code></pre><h3 id="53-训练时的实际-bucket-尺寸">5.3 训练时的实际 Bucket 尺寸 </h3>
+<p>训练代码中会根据 <code>--video_sample_size</code> (1024) 缩放 bucket：</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token comment"># 在 collate_fn 开始时</span>
+aspect_ratio_sample_size <span class="token operator">=</span> <span class="token punctuation">{</span>
+    key<span class="token punctuation">:</span> <span class="token punctuation">[</span>x <span class="token operator">/</span> <span class="token number">512</span> <span class="token operator">*</span> video_sample_size <span class="token operator">/</span> random_downsample_ratio 
+          <span class="token keyword keyword-for">for</span> x <span class="token keyword keyword-in">in</span> ASPECT_RATIO_512<span class="token punctuation">[</span>key<span class="token punctuation">]</span><span class="token punctuation">]</span> 
+    <span class="token keyword keyword-for">for</span> key <span class="token keyword keyword-in">in</span> ASPECT_RATIO_512<span class="token punctuation">.</span>keys<span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre><p>例如，<code>video_sample_size=1024, ratio=1</code>：</p>
+<ul>
+<li>Bucket '1.75' = [672×2, 384×2] = <strong>[1344, 768]</strong> → 这与 FFGO 论文的训练分辨率完全一致！</li>
+<li>Bucket '1.78' = [912×2, 512×2] = <strong>[1824, 1024]</strong></li>
+</ul>
+<p>当启用 <code>--random_hw_adapt</code> 时，<code>random_downsample_ratio</code> 在 0.75~3 之间随机采样，实际训练分辨率在约 <strong>224×384</strong> 到 <strong>1344×768</strong> 之间动态变化。</p>
+<blockquote>
+<p><strong>关键理解</strong>：你的训练参数 <code>--height=720 --width=1280</code> 控制的是 <strong>cv2.resize 的中间目标尺寸</strong>。之后 bucket 采样器会根据视频的实际宽高比再做一次 resize+centercrop，这才是最终送入 VAE 的分辨率。</p>
+</blockquote>
+<hr>
+<h2 id="6-模型架构与-lora-注入">6. 模型架构与 LoRA 注入 </h2>
+<h3 id="61-wan22-ti2v-5b-模型架构">6.1 Wan2.2-TI2V-5B 模型架构 </h3>
+<div class="mermaid">graph TB
+    subgraph "文本编码"
+        PROMPT["Text Prompt\n'ad23r2 the camera...'"] --&gt; TOKEN["T5 Tokenizer\numt5-xxl, vocab=256384"]
+        TOKEN --&gt; T5["T5 Text Encoder\n24 layers, dim=4096, 64 heads"]
+        T5 --&gt; TEXT_EMB["Text Embeddings\n[seq_len, 4096]"]
+    end
+
+    subgraph "图像/视频编码"
+        VIDEO["Video Frames\n[B, 3, 81, H, W]"] --&gt; VAE_ENC["VAE Encoder\nAutoencoderKLWan3_8\n时间压缩=4, 空间压缩=16"]
+        VAE_ENC --&gt; LATENT["Latent\n[B, 48, 21, H/16, W/16]"]
+        
+        IMAGE["Reference Image\nI_mix (拼合首帧)"] --&gt; VAE_ENC_IMG["VAE Encoder\n(同上)"]
+        VAE_ENC_IMG --&gt; IMG_LATENT["Image Latent\n条件注入"]
+    end
+
+    subgraph "去噪 Transformer"
+        LATENT --&gt; NOISE["+ 噪声 ε\nFlow Matching"]
+        NOISE --&gt; DIT["Wan2_2Transformer3DModel\nDiT (Diffusion Transformer)\n~5B params, 单Transformer"]
+        TEXT_EMB --&gt; DIT
+        IMG_LATENT --&gt; DIT
+        DIT --&gt; PRED["预测噪声 ε_θ"]
+    end
+
+    subgraph "解码"
+        PRED --&gt; DENOISE["去噪迭代\nFlowMatchEulerDiscreteScheduler\nshift=5.0, 1000 steps"]
+        DENOISE --&gt; VAE_DEC["VAE Decoder"]
+        VAE_DEC --&gt; OUTPUT["生成视频\n[B, 3, 81, H×16, W×16]"]
+    end
+
+    style DIT fill:#ffd93d
+</div><p><strong>关键架构参数（来自 <code>wan_civitai_5b.yaml</code>）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VAE 类型</td>
+<td><code>AutoencoderKLWan3_8</code></td>
+<td>TI2V 5B 专用 VAE</td>
+</tr>
+<tr>
+<td>时间压缩比</td>
+<td>4</td>
+<td>4 帧 → 1 latent 步</td>
+</tr>
+<tr>
+<td>空间压缩比</td>
+<td><strong>16</strong></td>
+<td>H/16, W/16</td>
+</tr>
+<tr>
+<td>Latent 通道</td>
+<td>48</td>
+<td></td>
+</tr>
+<tr>
+<td>T5 编码器</td>
+<td>umt5-xxl</td>
+<td>dim=4096, 24 layers</td>
+</tr>
+<tr>
+<td>文本长度</td>
+<td>512 tokens</td>
+<td></td>
+</tr>
+<tr>
+<td>调度器</td>
+<td>FlowMatchEulerDiscrete</td>
+<td>shift=5.0, 1000 训练步</td>
+</tr>
+<tr>
+<td>Transformer 类型</td>
+<td><strong>single</strong></td>
+<td>非 MoE（5B 只有一个 Transformer）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-lora-注入机制">6.2 LoRA 注入机制 </h3>
+<p><strong>LoRA 的数学原理</strong>：</p>
+<p>对于原始权重矩阵 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>d</mi><mo>×</mo><mi>k</mi></mrow></msup></mrow><annotation encoding="application/x-tex">W \in \mathbb{R}^{d \times k}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span></span></span></span></span>，LoRA 学习低秩分解：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>W</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mi>W</mi><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>W</mi><mo>=</mo><mi>W</mi><mo>+</mo><mi>α</mi><mo>⋅</mo><mi>A</mi><mo>⋅</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">W' = W + \Delta W = W + \alpha \cdot A \cdot B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8019em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4445em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span></span></p>
+<p>其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>d</mi><mo>×</mo><mi>r</mi></mrow></msup></mrow><annotation encoding="application/x-tex">A \in \mathbb{R}^{d \times r}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span></span></span></span></span></span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>r</mi><mo>×</mo><mi>k</mi></mrow></msup></mrow><annotation encoding="application/x-tex">B \in \mathbb{R}^{r \times k}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span></span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">r=128</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">128</span></span></span></span>（rank）。</p>
+<p><strong>前向传播</strong>：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>h</mi><mo>=</mo><mi>W</mi><mi>x</mi><mo>+</mo><mfrac><mi>α</mi><mi>r</mi></mfrac><mo>⋅</mo><mi>A</mi><mo stretchy="false">(</mo><mi>B</mi><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h = Wx + \frac{\alpha}{r} \cdot A(Bx)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.7936em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span></span></p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-class">class</span> <span class="token class-name">LoRAModule</span><span class="token punctuation">(</span>torch<span class="token punctuation">.</span>nn<span class="token punctuation">.</span>Module<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword keyword-def">def</span> <span class="token function">forward</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> x<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token comment"># 原始模块的前向</span>
+        org_forwarded <span class="token operator">=</span> self<span class="token punctuation">.</span>org_forward<span class="token punctuation">(</span>x<span class="token punctuation">)</span>  <span class="token comment"># Wx</span>
+        
+        <span class="token comment"># LoRA 支路</span>
+        lx <span class="token operator">=</span> self<span class="token punctuation">.</span>lora_down<span class="token punctuation">(</span>x<span class="token punctuation">)</span>   <span class="token comment"># Bx: (in_dim → rank)</span>
+        lx <span class="token operator">=</span> self<span class="token punctuation">.</span>lora_up<span class="token punctuation">(</span>lx<span class="token punctuation">)</span>    <span class="token comment"># A(lx): (rank → out_dim)</span>
+        
+        <span class="token comment"># 合并: h = Wx + (α/r) * A(Bx)</span>
+        <span class="token keyword keyword-return">return</span> org_forwarded <span class="token operator">+</span> lx <span class="token operator">*</span> self<span class="token punctuation">.</span>multiplier <span class="token operator">*</span> self<span class="token punctuation">.</span>scale
+        <span class="token comment">#                               multiplier=1.0, scale=α/r=128/128=1</span>
+</code></pre><p><strong>注入的目标模块</strong>（在 <code>train_lora_transition.py</code> 第 82 行定义）：</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code>LORA_MODULES <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token string">"k"</span><span class="token punctuation">,</span> <span class="token string">"v"</span><span class="token punctuation">,</span> <span class="token string">"q"</span><span class="token punctuation">,</span> <span class="token string">"o"</span><span class="token punctuation">,</span> <span class="token string">"ffn.0"</span><span class="token punctuation">,</span> <span class="token string">"ffn.2"</span><span class="token punctuation">]</span>
+</code></pre><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>所属层</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>q</strong></td>
+<td>Self-Attention / Cross-Attention</td>
+<td>Query 投影</td>
+</tr>
+<tr>
+<td><strong>k</strong></td>
+<td>Self-Attention / Cross-Attention</td>
+<td>Key 投影</td>
+</tr>
+<tr>
+<td><strong>v</strong></td>
+<td>Self-Attention / Cross-Attention</td>
+<td>Value 投影</td>
+</tr>
+<tr>
+<td><strong>o</strong></td>
+<td>Self-Attention / Cross-Attention</td>
+<td>Output 投影</td>
+</tr>
+<tr>
+<td><strong>ffn.0</strong></td>
+<td>Feed-Forward Network</td>
+<td>第一层线性变换</td>
+</tr>
+<tr>
+<td><strong>ffn.2</strong></td>
+<td>Feed-Forward Network</td>
+<td>第二层线性变换</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>注意</strong>：你的训练使用 <code>--boundary_type=full</code>（单 Transformer），所以只有一个 LoRA 网络。FFGO 论文的 14B MoE 模型有两个 Transformer，每个需要单独训练一个 LoRA。</p>
+</blockquote>
+<p><strong>LoRA 参数量估算</strong>：</p>
+<p>对于 TI2V 5B 模型，rank=128，注入 6 个模块类型：</p>
+<ul>
+<li>每个 attention 层约 30-40 层 × 6 个模块</li>
+<li>每个 LoRA 模块参数量 ≈ (d_in + d_out) × 128</li>
+<li>估算总 LoRA 参数量约在 <strong>几十 MB 级别</strong>（相对 5B 基座模型非常小）</li>
+</ul>
+<hr>
+<h2 id="7-训练循环与-loss-计算">7. 训练循环与 Loss 计算 </h2>
+<h3 id="71-flow-matching-训练">7.1 Flow Matching 训练 </h3>
+<p>FFGO 使用 <strong>Flow Matching</strong> 而非传统的 DDPM 扩散：</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token comment"># ====== Step 1: VAE 编码 ======</span>
+latents <span class="token operator">=</span> vae<span class="token punctuation">.</span>encode<span class="token punctuation">(</span>pixel_values<span class="token punctuation">)</span><span class="token punctuation">.</span>sample<span class="token punctuation">(</span><span class="token punctuation">)</span>  
+<span class="token comment"># [B, 3, 81, H, W] → [B, 48, 21, H/16, W/16]</span>
+
+<span class="token comment"># ====== Step 2: 采样噪声 ======</span>
+noise <span class="token operator">=</span> torch<span class="token punctuation">.</span>randn_like<span class="token punctuation">(</span>latents<span class="token punctuation">)</span>
+
+<span class="token comment"># ====== Step 3: 采样时间步 ======</span>
+<span class="token comment"># uniform_sampling=True: 均匀采样 [0, 1000)</span>
+indices <span class="token operator">=</span> idx_sampling<span class="token punctuation">(</span>batch_size<span class="token punctuation">,</span> generator<span class="token operator">=</span>generator<span class="token punctuation">)</span>
+timesteps <span class="token operator">=</span> noise_scheduler<span class="token punctuation">.</span>timesteps<span class="token punctuation">[</span>indices<span class="token punctuation">]</span>  <span class="token comment"># 离散时间步索引</span>
+
+<span class="token comment"># ====== Step 4: Flow Matching 加噪 ======</span>
+sigmas <span class="token operator">=</span> get_sigmas<span class="token punctuation">(</span>timesteps<span class="token punctuation">)</span>
+noisy_latents <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token number">1.0</span> <span class="token operator">-</span> sigmas<span class="token punctuation">)</span> <span class="token operator">*</span> latents <span class="token operator">+</span> sigmas <span class="token operator">*</span> noise
+<span class="token comment"># z_t = (1-σ)·z_0 + σ·ε</span>
+
+<span class="token comment"># ====== Step 5: 目标 ======</span>
+target <span class="token operator">=</span> noise <span class="token operator">-</span> latents  <span class="token comment"># v-prediction (速度预测)</span>
+</code></pre><p><strong>Flow Matching 的核心思想</strong>：在干净数据 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">z_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 和纯噪声 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span> 之间建立线性插值路径 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>t</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo><msub><mi>z</mi><mn>0</mn></msub><mo>+</mo><mi>t</mi><mi>ε</mi></mrow><annotation encoding="application/x-tex">z_t = (1-t)z_0 + t\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">tε</span></span></span></span>，模型学习预测速度场 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mi>t</mi></msub><mo separator="true">,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>ε</mi><mo>−</mo><msub><mi>z</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">v(z_t, t) = \varepsilon - z_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">ε</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>。</p>
+<h3 id="72-ti2v-特殊处理">7.2 TI2V 特殊处理 </h3>
+<p>TI2V 模式下，模型接收图像条件来控制视频生成：</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token comment"># ====== TI2V 模式下的 mask 处理 ======</span>
+<span class="token keyword keyword-if">if</span> args<span class="token punctuation">.</span>train_mode <span class="token operator">==</span> <span class="token string">"ti2v"</span><span class="token punctuation">:</span>
+    <span class="token comment"># mask: 首帧保留（mask=0），后续帧重新生成（mask=1）</span>
+    <span class="token comment"># mask 形状: [B, 1, 81, H, W]</span>
+    
+    <span class="token comment"># 前 4 帧的 mask 被重复 4 次（匹配 VAE 时间压缩）</span>
+    mask <span class="token operator">=</span> torch<span class="token punctuation">.</span>concat<span class="token punctuation">(</span><span class="token punctuation">[</span>
+        torch<span class="token punctuation">.</span>repeat_interleave<span class="token punctuation">(</span>mask<span class="token punctuation">[</span><span class="token punctuation">:</span><span class="token punctuation">,</span> <span class="token punctuation">:</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">:</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> repeats<span class="token operator">=</span><span class="token number">4</span><span class="token punctuation">,</span> dim<span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+        mask<span class="token punctuation">[</span><span class="token punctuation">:</span><span class="token punctuation">,</span> <span class="token punctuation">:</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span><span class="token punctuation">]</span>
+    <span class="token punctuation">]</span><span class="token punctuation">,</span> dim<span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">)</span>
+    
+    <span class="token comment"># 50% 概率: t2v 模式（全图生成）</span>
+    <span class="token comment"># 50% 概率: ti2v 模式（首帧条件+后续生成）</span>
+    <span class="token keyword keyword-if">if</span> t2v_in_ti2v<span class="token punctuation">:</span>  <span class="token comment"># 50% 概率</span>
+        <span class="token comment"># 用 mask 条件控制：mask=1 区域用噪声填充</span>
+        noisy_latents <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">-</span> mask<span class="token punctuation">)</span> <span class="token operator">*</span> inpaint_latents <span class="token operator">+</span> mask <span class="token operator">*</span> noisy_latents
+        <span class="token comment"># 对 mask=1 区域的时间步设为大值</span>
+        timesteps <span class="token operator">=</span> mask<span class="token punctuation">[</span><span class="token punctuation">:</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token punctuation">:</span><span class="token punctuation">,</span> <span class="token punctuation">:</span><span class="token punctuation">:</span><span class="token number">2</span><span class="token punctuation">,</span> <span class="token punctuation">:</span><span class="token punctuation">:</span><span class="token number">2</span><span class="token punctuation">]</span> <span class="token operator">*</span> timesteps<span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+    <span class="token keyword keyword-else">else</span><span class="token punctuation">:</span>
+        timesteps <span class="token operator">=</span> mask<span class="token punctuation">.</span>new_ones<span class="token punctuation">(</span>bs<span class="token punctuation">,</span> seq_len<span class="token punctuation">)</span> <span class="token operator">*</span> timesteps
+</code></pre><h3 id="73-loss-函数深度讲解">7.3 Loss 函数深度讲解 </h3>
+<h4 id="731-数据维度全景">7.3.1 数据维度全景 </h4>
+<p>在理解 Loss 之前，先搞清楚数据的维度：</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token comment"># ====== 训练时的数据流 ======</span>
+
+<span class="token comment"># 视频帧 (pixel space)</span>
+pixel_values<span class="token punctuation">:</span>  <span class="token punctuation">[</span>B<span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">81</span><span class="token punctuation">,</span> H<span class="token punctuation">,</span> W<span class="token punctuation">]</span>     <span class="token comment"># B=batch_size=4, H/W 由 bucket 决定</span>
+<span class="token comment">#               ↑  ↑  ↑   ↑   ↑</span>
+<span class="token comment">#               │  │  │   │   └── 宽度 (如 768)</span>
+<span class="token comment">#               │  │  │   └── 高度 (如 1344)  </span>
+<span class="token comment">#               │  │  └── 帧数 (81帧)</span>
+<span class="token comment">#               │  └── RGB 3通道</span>
+<span class="token comment">#               └── batch 中的样本数</span>
+
+<span class="token comment"># VAE 编码后 (latent space)</span>
+latents<span class="token punctuation">:</span>       <span class="token punctuation">[</span>B<span class="token punctuation">,</span> <span class="token number">48</span><span class="token punctuation">,</span> <span class="token number">21</span><span class="token punctuation">,</span> H<span class="token operator">/</span><span class="token number">16</span><span class="token punctuation">,</span> W<span class="token operator">/</span><span class="token number">16</span><span class="token punctuation">]</span>
+<span class="token comment">#               ↑  ↑   ↑   ↑      ↑</span>
+<span class="token comment">#               │  │   │   │      └── 空间压缩 16× (768/16=48)</span>
+<span class="token comment">#               │  │   │   └── 空间压缩 16× (1344/16=84)</span>
+<span class="token comment">#               │  │   └── 时间压缩 4× ((81-1)/4+1=21)</span>
+<span class="token comment">#               │  └── VAE latent 通道数</span>
+<span class="token comment">#               └── batch size</span>
+
+<span class="token comment"># DiT 预测输出 (与 latents 同形状)</span>
+noise_pred<span class="token punctuation">:</span>    <span class="token punctuation">[</span>B<span class="token punctuation">,</span> <span class="token number">48</span><span class="token punctuation">,</span> <span class="token number">21</span><span class="token punctuation">,</span> H<span class="token operator">/</span><span class="token number">16</span><span class="token punctuation">,</span> W<span class="token operator">/</span><span class="token number">16</span><span class="token punctuation">]</span>
+target<span class="token punctuation">:</span>        <span class="token punctuation">[</span>B<span class="token punctuation">,</span> <span class="token number">48</span><span class="token punctuation">,</span> <span class="token number">21</span><span class="token punctuation">,</span> H<span class="token operator">/</span><span class="token number">16</span><span class="token punctuation">,</span> W<span class="token operator">/</span><span class="token number">16</span><span class="token punctuation">]</span>  <span class="token comment"># = noise - latents (Flow Matching 目标)</span>
+</code></pre><h4 id="732-loss-计算对所有维度做-mse-平均">7.3.2 Loss 计算：对所有维度做 MSE 平均 </h4>
+<p><strong>是的，所有 81 帧都参与计算，所有空间位置也都参与，然后取平均。</strong></p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">custom_mse_loss</span><span class="token punctuation">(</span>noise_pred<span class="token punctuation">,</span> target<span class="token punctuation">,</span> weighting<span class="token operator">=</span><span class="token boolean">None</span><span class="token punctuation">,</span> threshold<span class="token operator">=</span><span class="token number">50</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">"""
+    输入:
+      noise_pred: [B, C, T, H, W]  预测的速度场
+      target:     [B, C, T, H, W]  真实速度场 (= noise - latents)
+      weighting:  [B, 1, 1, 1, 1]  每个样本的时间步权重 (broadcast)
+    
+    输出:
+      loss: 标量 (scalar)
+    """</span>
+    <span class="token comment"># Step 1: 逐元素差值</span>
+    diff <span class="token operator">=</span> noise_pred <span class="token operator">-</span> target
+    <span class="token comment"># diff: [B, C, T, H, W], 每个位置都是 预测值 - 真实值</span>
+    
+    <span class="token comment"># Step 2: 逐元素 MSE (reduction='none' 表示不求和)</span>
+    mse_loss <span class="token operator">=</span> F<span class="token punctuation">.</span>mse_loss<span class="token punctuation">(</span>noise_pred<span class="token punctuation">,</span> target<span class="token punctuation">,</span> reduction<span class="token operator">=</span><span class="token string">'none'</span><span class="token punctuation">)</span>
+    <span class="token comment"># mse_loss: [B, C, T, H, W], 每个元素 = (pred - target)²</span>
+    
+    <span class="token comment"># Step 3: 离群值过滤</span>
+    <span class="token comment"># 如果 |diff| &gt; 50, 说明这个位置的预测偏差太大</span>
+    <span class="token comment"># 可能是异常值, 将其 mask 掉 (不参与平均)</span>
+    mask <span class="token operator">=</span> <span class="token punctuation">(</span>diff<span class="token punctuation">.</span><span class="token builtin">abs</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">&lt;=</span> threshold<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token builtin">float</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token comment"># mask: [B, C, T, H, W], 每个位置 = 0 或 1</span>
+    masked_loss <span class="token operator">=</span> mse_loss <span class="token operator">*</span> mask
+    <span class="token comment"># 被 mask 的位置 loss 变为 0</span>
+    
+    <span class="token comment"># Step 4: 应用时间步权重</span>
+    <span class="token keyword keyword-if">if</span> weighting <span class="token keyword keyword-is">is</span> <span class="token keyword keyword-not">not</span> <span class="token boolean">None</span><span class="token punctuation">:</span>
+        <span class="token comment"># weighting: [B, 1, 1, 1, 1] → broadcast 到 [B, C, T, H, W]</span>
+        masked_loss <span class="token operator">=</span> masked_loss <span class="token operator">*</span> weighting
+    
+    <span class="token comment"># Step 5: 全局平均</span>
+    <span class="token comment"># .mean() 对所有维度求平均 → 得到一个标量</span>
+    <span class="token keyword keyword-return">return</span> masked_loss<span class="token punctuation">.</span>mean<span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre><h4 id="733-可视化一个-loss-值包含了什么">7.3.3 可视化：一个 Loss 值包含了什么 </h4>
+<pre data-role="codeBlock" data-info="" class="language-text"><code>一个 batch 的 loss 标量 = 
+  mean(
+    样本1 的所有帧的所有像素的 weighted_mse +
+    样本2 的所有帧的所有像素的 weighted_mse +
+    样本3 的所有帧的所有像素的 weighted_mse +
+    样本4 的所有帧的所有像素的 weighted_mse
+  )
+
+具体到每个样本:
+  样本1 贡献 = mean(
+    帧0: 48通道 × (H/16)×(W/16) 个 latent 像素的 mse,
+    帧1: 同上,
+    ...
+    帧20: 同上  (21个 latent 时间步, 对应81帧像素)
+  )
+  
+总共涉及的元素数量:
+  B × C × T × H_latent × W_latent
+  = 4 × 48 × 21 × (1344/16) × (768/16)   ← 以 bucket [1344,768] 为例
+  = 4 × 48 × 21 × 84 × 48
+  ≈ 16.3 百万个元素
+  → 全部取平均 → 1 个 loss 标量
+</code></pre><h4 id="734-反向传播梯度如何流动">7.3.4 反向传播：梯度如何流动 </h4>
+<p>这是很多人困惑的地方，下面是完整的梯度流：</p>
+<div class="mermaid">flowchart TD
+    L["loss (标量)\n一个数值, 如 0.0234"] --&gt;|".backward()"| G1["∂loss/∂noise_pred\n[B, C, T, H, W]\n每个 latent 像素都有梯度"]
+
+    G1 --&gt;|"链式法则"| G2["∂loss/∂(DiT 输出)\nDiT 最后一层的梯度"]
+
+    G2 --&gt;|"反向穿过"| G3["DiT Transformer 各层\nSelf-Attention, Cross-Attention, FFN\n每层都计算梯度"]
+
+    G3 --&gt;|"到达 LoRA 层"| G4["∂loss/∂(LoRA_A)\n∂loss/∂(LoRA_B)\n只有这两个矩阵有梯度!"]
+
+    G4 --&gt;|"基座权重冻结"| G5["基座 W: requires_grad=False\n→ 梯度被阻断, 不更新"]
+
+    G4 --&gt;|"Optimizer.step()"| G6["更新 LoRA_A 和 LoRA_B\nW' = W + α·A·B\n(只有 A和B 变了, W 不变)"]
+
+    style L fill:#ff6b6b,color:#fff
+    style G4 fill:#d4edda
+    style G5 fill:#e0e0e0
+</div><p><strong>关键理解</strong>：</p>
+<ul>
+<li>Loss 是一个标量，但它包含了所有帧、所有空间位置的平均信息</li>
+<li><code>.backward()</code> 时，梯度从 loss 标量反向传播到每个 latent 像素，再穿过 DiT 的所有层</li>
+<li>基座模型的权重（W）被冻结（<code>requires_grad=False</code>），梯度在它们上面被阻断</li>
+<li>只有 LoRA 的 A 和 B 矩阵接收梯度并更新</li>
+<li>下一次 forward 时，虽然 W 没变，但 A 和 B 变了，所以 ΔW 变了，输出也变了</li>
+</ul>
+<h4 id="735-离群值过滤-threshold50-的作用">7.3.5 离群值过滤 (threshold=50) 的作用 </h4>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code>mask <span class="token operator">=</span> <span class="token punctuation">(</span>diff<span class="token punctuation">.</span><span class="token builtin">abs</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">&lt;=</span> threshold<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token builtin">float</span><span class="token punctuation">(</span><span class="token punctuation">)</span>  <span class="token comment"># threshold=50</span>
+masked_loss <span class="token operator">=</span> mse_loss <span class="token operator">*</span> mask
+</code></pre><p><strong>为什么需要过滤离群值？</strong></p>
+<p>在 Flow Matching 训练中，某些 (帧, 空间位置) 的预测误差可能极大（几百甚至上千）。这些离群值如果参与平均，会主导梯度方向，导致训练不稳定。</p>
+<pre data-role="codeBlock" data-info="" class="language-text"><code>举例:
+  位置A: diff=2.0   → mse=4.0    → 保留 ✓ (|diff| ≤ 50)
+  位置B: diff=0.5   → mse=0.25   → 保留 ✓
+  位置C: diff=200.0 → mse=40000  → 丢弃 ✗ (|diff| &gt; 50)
+  
+  如果不过滤: mean = (4.0 + 0.25 + 40000) / 3 ≈ 13335
+              → 梯度完全被位置C主导, 其他位置学不到东西
+  
+  过滤后:     mean = (4.0 + 0.25) / 2 = 2.125
+              → 梯度反映大多数位置的实际情况
+</code></pre><h4 id="736-时间步权重-weighting-的作用">7.3.6 时间步权重 (weighting) 的作用 </h4>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code>weighting <span class="token operator">=</span> compute_loss_weighting_for_sd3<span class="token punctuation">(</span>
+    weighting_scheme<span class="token operator">=</span><span class="token string">"none"</span><span class="token punctuation">,</span>  <span class="token comment"># 你的配置</span>
+    sigmas<span class="token operator">=</span>sigmas
+<span class="token punctuation">)</span>
+</code></pre><p>不同的 <code>weighting_scheme</code> 会给不同噪声水平的时间步赋予不同权重：</p>
+<table>
+<thead>
+<tr>
+<th>weighting_scheme</th>
+<th>含义</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"none"</code></td>
+<td>所有权重=1，均匀对待</td>
+<td>所有时间步贡献相同（你的配置）</td>
+</tr>
+<tr>
+<td><code>"sigma_sqrt"</code></td>
+<td>权重 ∝ 1/√σ</td>
+<td>低噪声步（细节）权重大</td>
+</tr>
+<tr>
+<td><code>"logit_normal"</code></td>
+<td>权重按 logit-normal 分布</td>
+<td>中间噪声步权重大</td>
+</tr>
+<tr>
+<td><code>"cosmap"</code></td>
+<td>权重按 cosine map</td>
+<td>类似 cosmap 分布</td>
+</tr>
+</tbody>
+</table>
+<p>你的训练用的是 <code>"none"</code>，所以实际上 weight=1，没有特殊加权。flow matching 公式本身已经通过 sigmas 隐式地给了不同时间步不同的信号强度。</p>
+<h4 id="737-flow-matching-loss-的物理含义">7.3.7 Flow Matching Loss 的物理含义 </h4>
+<p>回顾 Flow Matching 的设定：</p>
+<pre data-role="codeBlock" data-info="" class="language-text"><code>z_t = (1-σ)·z_0 + σ·ε        (加噪)
+target = ε - z_0              (速度场 = 噪声 - 干净数据)
+noise_pred = v_θ(z_t, t, c)   (模型预测的速度场)
+
+loss = MSE(v_θ, ε - z_0)      (预测速度与真实速度的均方误差)
+</code></pre><p><strong>直觉理解</strong>：</p>
+<ul>
+<li>在 σ≈0（几乎无噪声）：模型应该预测 ε - z_0 ≈ -z_0（因为 ε 很小），即"保持原样"</li>
+<li>在 σ≈1（全是噪声）：模型应该预测 ε - z_0 ≈ ε（因为 z_0 被噪声覆盖），即"指向纯噪声方向"</li>
+<li>在 σ≈0.5（中等噪声）：模型需要预测中间状态的速度</li>
+</ul>
+<p><strong>Loss 下降意味着</strong>：模型越来越准确地预测"在当前噪声水平下，latent 应该往哪个方向变化、变化多快"。</p>
+<h3 id="74-优化器与学习率">7.4 优化器与学习率 </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token comment"># 优化器: AdamW</span>
+optimizer <span class="token operator">=</span> AdamW<span class="token punctuation">(</span>
+    trainable_params_optim<span class="token punctuation">,</span>
+    lr<span class="token operator">=</span><span class="token number">1e-4</span><span class="token punctuation">,</span>
+    betas<span class="token operator">=</span><span class="token punctuation">(</span><span class="token number">0.9</span><span class="token punctuation">,</span> <span class="token number">0.999</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    weight_decay<span class="token operator">=</span><span class="token number">3e-2</span><span class="token punctuation">,</span>
+    eps<span class="token operator">=</span><span class="token number">1e-10</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+
+<span class="token comment"># LoRA 参数的学习率分组</span>
+trainable_params_optim <span class="token operator">=</span> network<span class="token punctuation">.</span>prepare_optimizer_params<span class="token punctuation">(</span>
+    text_encoder_lr<span class="token operator">=</span>lr<span class="token operator">/</span><span class="token number">2</span><span class="token punctuation">,</span>   <span class="token comment"># 1e-4 / 2 = 5e-5 (代码中实际未使用)</span>
+    unet_lr<span class="token operator">=</span>lr<span class="token punctuation">,</span>             <span class="token comment"># 1e-4</span>
+    default_lr<span class="token operator">=</span>lr           <span class="token comment"># 1e-4</span>
+<span class="token punctuation">)</span>
+</code></pre><hr>
+<h2 id="8-验证与-checkpoint-保存">8. 验证与 Checkpoint 保存 </h2>
+<h3 id="81-验证机制">8.1 验证机制 </h3>
+<p>训练过程中定期（每 <code>validation_steps</code> 步）运行验证推理：</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token keyword keyword-def">def</span> <span class="token function">log_validation</span><span class="token punctuation">(</span>vae<span class="token punctuation">,</span> text_encoder<span class="token punctuation">,</span> tokenizer<span class="token punctuation">,</span> transformer3d<span class="token punctuation">,</span> network<span class="token punctuation">,</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token comment"># 1. 创建临时 Pipeline（加载当前 LoRA 权重）</span>
+    pipeline <span class="token operator">=</span> Wan2_2TI2VPipeline<span class="token punctuation">(</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span>
+    pipeline <span class="token operator">=</span> merge_lora<span class="token punctuation">(</span>pipeline<span class="token punctuation">,</span> <span class="token boolean">None</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> device<span class="token punctuation">,</span> 
+                          state_dict<span class="token operator">=</span>network<span class="token punctuation">.</span>state_dict<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+                          transformer_only<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span>
+    
+    <span class="token comment"># 2. 用验证 prompt + 验证图像做推理</span>
+    input_video<span class="token punctuation">,</span> input_video_mask<span class="token punctuation">,</span> _ <span class="token operator">=</span> get_image_to_video_latent<span class="token punctuation">(</span>
+        validation_image<span class="token punctuation">,</span> <span class="token boolean">None</span><span class="token punctuation">,</span> 
+        video_length<span class="token operator">=</span><span class="token number">81</span><span class="token punctuation">,</span> sample_size<span class="token operator">=</span><span class="token punctuation">[</span>h<span class="token punctuation">,</span> w<span class="token punctuation">]</span>
+    <span class="token punctuation">)</span>
+    sample <span class="token operator">=</span> pipeline<span class="token punctuation">(</span>
+        validation_prompt<span class="token punctuation">,</span>
+        num_frames<span class="token operator">=</span><span class="token number">81</span><span class="token punctuation">,</span>
+        height<span class="token operator">=</span>h<span class="token punctuation">,</span> width<span class="token operator">=</span>w<span class="token punctuation">,</span>
+        guidance_scale<span class="token operator">=</span><span class="token number">6.0</span><span class="token punctuation">,</span>
+        video<span class="token operator">=</span>input_video<span class="token punctuation">,</span>
+        mask_video<span class="token operator">=</span>input_video_mask<span class="token punctuation">,</span>
+    <span class="token punctuation">)</span><span class="token punctuation">.</span>videos
+    
+    <span class="token comment"># 3. 保存样本</span>
+    save_videos_grid<span class="token punctuation">(</span>sample<span class="token punctuation">,</span> <span class="token string-interpolation"><span class="token string">f"sample/sample-</span><span class="token interpolation"><span class="token punctuation">{</span>global_step<span class="token punctuation">}</span></span><span class="token string">-</span><span class="token interpolation"><span class="token punctuation">{</span>i<span class="token punctuation">}</span></span><span class="token string">.mp4"</span></span><span class="token punctuation">)</span>
+</code></pre><p><strong>你的训练配置中的验证设置</strong>（来自 <code>train_lora_transition.sh</code>）：</p>
+<ul>
+<li><code>validation_steps=50</code></li>
+<li>3 个验证 prompt + 3 个验证图像</li>
+<li>每 50 步生成 3 个验证视频</li>
+</ul>
+<h3 id="82-checkpoint-保存策略">8.2 Checkpoint 保存策略 </h3>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token comment"># 保存频率</span>
+checkpointing_steps <span class="token operator">=</span> <span class="token number">50</span>  <span class="token comment"># 每 50 步保存一次</span>
+
+<span class="token comment"># 保存内容：仅 LoRA 权重（.safetensors 格式）</span>
+<span class="token keyword keyword-def">def</span> <span class="token function">save_model</span><span class="token punctuation">(</span>ckpt_file<span class="token punctuation">,</span> unwrapped_nw<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    unwrapped_nw<span class="token punctuation">.</span>save_weights<span class="token punctuation">(</span>ckpt_file<span class="token punctuation">,</span> weight_dtype<span class="token punctuation">,</span> <span class="token boolean">None</span><span class="token punctuation">)</span>
+
+<span class="token comment"># 文件命名: checkpoint-{global_step}.safetensors</span>
+<span class="token comment"># 例如: checkpoint-50.safetensors, checkpoint-100.safetensors, ...</span>
+
+<span class="token comment"># 可选: 限制 checkpoint 数量</span>
+<span class="token keyword keyword-if">if</span> args<span class="token punctuation">.</span>checkpoints_total_limit <span class="token keyword keyword-is">is</span> <span class="token keyword keyword-not">not</span> <span class="token boolean">None</span><span class="token punctuation">:</span>
+    <span class="token comment"># 超出限制时删除最旧的 checkpoint</span>
+</code></pre><h3 id="83-训练结束条件">8.3 训练结束条件 </h3>
+<p>训练结束由 <code>--num_train_epochs</code> 和 <code>--max_train_steps</code> 共同控制：</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token comment"># 如果指定了 max_train_steps，覆盖 epochs</span>
+<span class="token keyword keyword-if">if</span> args<span class="token punctuation">.</span>max_train_steps <span class="token keyword keyword-is">is</span> <span class="token boolean">None</span><span class="token punctuation">:</span>
+    args<span class="token punctuation">.</span>max_train_steps <span class="token operator">=</span> args<span class="token punctuation">.</span>num_train_epochs <span class="token operator">*</span> num_update_steps_per_epoch
+
+<span class="token comment"># 你的配置: epochs=82（来自 configs/train_ffgo.yaml）</span>
+<span class="token comment"># 43个样本, batch_size=4 → 每 epoch 约 11 步</span>
+<span class="token comment"># 总步数 ≈ 82 × 11 = ~900 步</span>
+</code></pre><hr>
+<h2 id="9-分辨率与帧长代码做了什么-你还需要做什么">9. 分辨率与帧长：代码做了什么、你还需要做什么 </h2>
+<h3 id="91-训练代码已经自动处理的">9.1 训练代码已经自动处理的 </h3>
+<table>
+<thead>
+<tr>
+<th>方面</th>
+<th>代码做了什么</th>
+<th>你不需要做的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>帧数统一</strong></td>
+<td>所有视频统一采样 81 帧（<code>np.linspace(0, clip_len-1, 81)</code>）</td>
+<td>不需要手动裁剪到 81 帧</td>
+</tr>
+<tr>
+<td><strong>帧数不足</strong></td>
+<td><code>min_sample_n_frames = min(81, video_frames)</code> → 自动适应</td>
+<td>但视频太短 (&lt;81) 会导致训练效果变差</td>
+</tr>
+<tr>
+<td><strong>分辨率 resize</strong></td>
+<td><code>cv2.resize(1280, 720)</code> + bucket resize + CenterCrop</td>
+<td>不需要手动 resize</td>
+</tr>
+<tr>
+<td><strong>宽高比分组</strong></td>
+<td>Bucket 采样自动将相近宽高比的视频分到同一 batch</td>
+<td>不需要手动分组</td>
+</tr>
+<tr>
+<td><strong>Normalize</strong></td>
+<td>自动 <code>Normalize(mean=0.5, std=0.5)</code></td>
+<td>不需要预处理</td>
+</tr>
+</tbody>
+</table>
+<h3 id="92-你仍然需要做的">9.2 你仍然需要做的 </h3>
+<table>
+<thead>
+<tr>
+<th>方面</th>
+<th>为什么需要</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>收集 ≥81 帧的视频</strong></td>
+<td>代码只能从已有帧中采样，不能无中生有。如果视频只有 30 帧，训练效果会差</td>
+<td>收集时长 ≥5s 的视频（24fps下=120帧），留裁剪余量</td>
+</tr>
+<tr>
+<td><strong>避免极端宽高比</strong></td>
+<td>竖屏 256×480 被拉伸到 1280×720 会严重变形</td>
+<td>收集 16:9 或接近的视频（1920×1080, 1280×720, 960×540）</td>
+</tr>
+<tr>
+<td><strong>避免低分辨率</strong></td>
+<td>低分辨率视频上采样后模糊，训练信号弱</td>
+<td>原始短边 ≥480px，最好 ≥720px</td>
+</tr>
+<tr>
+<td><strong>统一帧率</strong></td>
+<td>不同帧率意味着不同的运动速度</td>
+<td>统一用 24fps 或 30fps</td>
+</tr>
+<tr>
+<td><strong>前 4 帧替换由代码完成</strong></td>
+<td>你已经提供了 I_mix 拼合首帧（image_path），代码会自动替换</td>
+<td>确保 I_mix 图像质量好、布局正确</td>
+</tr>
+</tbody>
+</table>
+<h3 id="93-数据处理链路总结">9.3 数据处理链路总结 </h3>
+<div class="mermaid">flowchart TD
+    subgraph "你需要准备的"
+        A["原始视频\n≥81帧, 16:9, ≥480P"]
+        B["拼合首帧 I_mix\n(元素左+背景右)"]
+        C["train_data.json\n(file_path, text, image_path)"]
+    end
+
+    subgraph "训练代码自动处理"
+        D["decord 读取视频帧"]
+        E["resize_frame (短边→1024)"]
+        F["前4帧替换为 I_mix"]
+        G["cv2.resize (1280×720)"]
+        H["Bucket 宽高比分组"]
+        I["collate_fn: Resize+CenterCrop+Normalize"]
+        J["VAE Encode → DiT 训练"]
+    end
+
+    A --&gt; D
+    B --&gt; F
+    C --&gt; D
+    D --&gt; E --&gt; F --&gt; G --&gt; H --&gt; I --&gt; J
+</div><p><strong>一句话总结</strong>：代码会帮你做 resize、帧数采样、normalize、前4帧替换。你只需要提供<strong>高质量</strong>的原始视频（≥81帧、16:9、≥480P）和拼合首帧，不需要自己做预处理。</p>
+<h3 id="94-两次-resize-深度解析为什么不能一次到位">9.4 两次 Resize 深度解析：为什么不能一次到位？ </h3>
+<p>你可能会困惑：为什么 ImageVideoDataset 里已经 <code>cv2.resize(1280, 720)</code> 了一次，到了 collate_fn 又做一次 Bucket Resize？</p>
+<p><strong>答案是：这两次 Resize 发生在不同的阶段、服务于不同目的、且互相独立。我先修正上一版的错误解释，然后给出正确分析。</strong></p>
+<h4 id="941-先纠正上一版的误导">9.4.1 先纠正上一版的误导 </h4>
+<p>上一版我用这个例子来说明第一次 resize 的必要性：</p>
+<blockquote>
+<p>"batch 中有两个视频: 视频A 原始 256×480 (竖屏), 视频B 原始 1920×1080 (横屏)。如果没有第一次 resize，bucket 无法有效分组..."</p>
+</blockquote>
+<p><strong>这个例子是错的。</strong> 256×480 (ratio=1.875) 和 1920×1080 (ratio=0.56) 宽高比天差地别，<strong>Bucket 采样器本来就会把它们分到不同的桶</strong>（前者进 '1.75' 桶，后者进 '0.57' 桶），它们永远不会出现在同一个 batch 中。第一次 resize 的目的<strong>不是</strong>把不同宽高比的视频强行塞到一起。</p>
+<h4 id="942-正确理解两次-resize-各司其职">9.4.2 正确理解：两次 Resize 各司其职 </h4>
+<div class="mermaid">flowchart TD
+    subgraph STAGE1["阶段1: dataset_transition.py → get_batch()"]
+        S1A["目的: 为每个样本创建统一的中间表示"]
+        S1B["做了什么:\n1. resize_frame(): 如果短边&gt;1024则缩小\n2. 前4帧替换为 I_mix 参考图\n3. cv2.resize(1280,720): 强制统一画布"]
+        S1C["输入: 单个视频 (任意原始分辨率)\n输出: numpy (81, 720, 1280, 3)"]
+    end
+
+    subgraph STAGE2["阶段2: bucket_sampler.py (独立运行)"]
+        S2A["目的: 按宽高比将样本分组"]
+        S2B["做了什么:\n用 cv2.VideoCapture 读磁盘文件的原始宽高\n→ 计算原始 ratio\n→ 分配到最接近的 bucket"]
+        S2C["注意: 它读的是原始视频文件!\n不是阶段1 resize后的数据!\n两个阶段是独立的!"]
+    end
+
+    subgraph STAGE3["阶段3: collate_fn → Bucket Resize"]
+        S3A["目的: 将1280×720中间表示适配到bucket尺寸"]
+        S3B["做了什么:\n基于当前帧(1280×720)的宽高比\n→ 选最近bucket\n→ Resize+CenterCrop\n→ Normalize"]
+        S3C["输入: 同bucket的4个样本 (都是1280×720)\n输出: tensor [4, 81, 3, H_b, W_b]"]
+    end
+
+    STAGE1 --&gt; STAGE3
+    STAGE2 --&gt; STAGE3
+
+    style STAGE1 fill:#e3f2fd
+    style STAGE2 fill:#f3e5f5
+    style STAGE3 fill:#fff3cd
+</div><p><strong>两个独立的决策链</strong>：</p>
+<pre data-role="codeBlock" data-info="" class="language-text"><code>链1 (数据加载):   get_batch → cv2.resize(1280,720) → 返回 numpy
+链2 (bucket分组): bucket_sampler → 读取原始视频宽高 → 分桶
+
+两个链在 collate_fn 汇合:
+  collate_fn 收到: 
+    - 来自链1的: 已经resize成1280×720的帧数据
+    - 来自链2的: 同bucket的样本索引 (保证这些样本原始宽高比相似)
+  collate_fn 做: bucket resize (基于1280×720帧的当前尺寸)
+</code></pre><h4 id="943-第一次-resize-的真正目的">9.4.3 第一次 Resize 的真正目的 </h4>
+<p>第一次 <code>cv2.resize(1280, 720)</code> 的目的是<strong>为后续处理提供一个统一的输入格式</strong>。具体来说：</p>
+<p><strong>目的 1：参考图像 (I_mix) 的插入需要统一的画布</strong></p>
+<p>前 4 帧要被替换为 I_mix 拼合首帧。I_mix 本身是一个固定尺寸的图像（你的 combined_images 都是某个固定分辨率）。如果不先把视频帧统一到一个标准画布，I_mix 就需要根据每段视频的不同分辨率动态缩放，代码会非常复杂。</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token comment"># dataset_transition.py 第 491-496 行</span>
+<span class="token keyword keyword-if">if</span> i <span class="token operator">&lt;</span> <span class="token number">4</span><span class="token punctuation">:</span>
+    resized_frame <span class="token operator">=</span> ref_image  <span class="token comment"># I_mix 替换前4帧</span>
+resized_frame <span class="token operator">=</span> cv2<span class="token punctuation">.</span>resize<span class="token punctuation">(</span>resized_frame<span class="token punctuation">,</span> <span class="token punctuation">(</span>self<span class="token punctuation">.</span>width<span class="token punctuation">,</span> self<span class="token punctuation">.</span>height<span class="token punctuation">)</span><span class="token punctuation">)</span>  <span class="token comment"># 统一到1280×720</span>
+<span class="token comment"># ↑ 这两步放在一起：先替换，再统一resize。I_mix和视频帧进入同一个"坐标系"</span>
+</code></pre><p><strong>目的 2：让 collate_fn 的输入尺寸可预测</strong></p>
+<p>collate_fn 需要基于帧的尺寸来选择 bucket。如果每个样本的帧尺寸不同（有的 256×480，有的 1920×1080），collate_fn 无法在一个 batch 内做统一的 Resize+CenterCrop。先统一到 1280×720，collate_fn 就知道每个样本的输入都是 720×1280，可以统一处理。</p>
+<p><strong>目的 3：提供一个比最终训练分辨率略大的"富余画布"</strong></p>
+<p>1280×720 比典型的训练分辨率（通过 bucket 得到，如 1344×768 或更小）大一些或相近。从较大的画布做 CenterCrop+Resize 到目标尺寸，比从小画布上采样要好——至少不会丢失原始视频中的细节。</p>
+<h4 id="944-第二次-resize-的真正目的">9.4.4 第二次 Resize 的真正目的 </h4>
+<p>第二次 Resize（collate_fn 中的 Bucket Resize）的目的是<strong>将 1280×720 的中间表示适配到模型实际需要的训练分辨率</strong>。</p>
+<p>关键代码（collate_fn 中，约第 1250-1326 行）：</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code><span class="token comment"># Step 1: 根据当前帧尺寸 (720, 1280) 选最接近的 bucket</span>
+closest_size<span class="token punctuation">,</span> closest_ratio <span class="token operator">=</span> get_closest_ratio<span class="token punctuation">(</span>
+    <span class="token number">720</span><span class="token punctuation">,</span> <span class="token number">1280</span><span class="token punctuation">,</span>                          <span class="token comment"># ← 当前帧尺寸！来自 cv2.resize</span>
+    ratios<span class="token operator">=</span>aspect_ratio_sample_size     <span class="token comment"># ← 已缩放的 bucket 尺寸表</span>
+<span class="token punctuation">)</span>
+<span class="token comment"># 720/1280 = 0.5625 → 最近 bucket '0.57' → [768, 1344]</span>
+
+<span class="token comment"># Step 2: 等比缩放（保持宽高比）</span>
+<span class="token keyword keyword-if">if</span> closest_size<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">/</span> h <span class="token operator">&gt;</span> closest_size<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">/</span> w<span class="token punctuation">:</span>
+    resize_size <span class="token operator">=</span> <span class="token punctuation">(</span>closest_size<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token builtin">int</span><span class="token punctuation">(</span>w <span class="token operator">*</span> closest_size<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">/</span> h<span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token keyword keyword-else">else</span><span class="token punctuation">:</span>
+    resize_size <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">(</span>h <span class="token operator">*</span> closest_size<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">/</span> w<span class="token punctuation">)</span><span class="token punctuation">,</span> closest_size<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+
+<span class="token comment"># Step 3: CenterCrop + Normalize</span>
+transform <span class="token operator">=</span> transforms<span class="token punctuation">.</span>Compose<span class="token punctuation">(</span><span class="token punctuation">[</span>
+    transforms<span class="token punctuation">.</span>Resize<span class="token punctuation">(</span>resize_size<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    transforms<span class="token punctuation">.</span>CenterCrop<span class="token punctuation">(</span>closest_size<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    transforms<span class="token punctuation">.</span>Normalize<span class="token punctuation">(</span>mean<span class="token operator">=</span><span class="token punctuation">[</span><span class="token number">0.5</span><span class="token punctuation">,</span> <span class="token number">0.5</span><span class="token punctuation">,</span> <span class="token number">0.5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> std<span class="token operator">=</span><span class="token punctuation">[</span><span class="token number">0.5</span><span class="token punctuation">,</span> <span class="token number">0.5</span><span class="token punctuation">,</span> <span class="token number">0.5</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">]</span><span class="token punctuation">)</span>
+</code></pre><p><strong>注意一个关键细节</strong>：collate_fn 用的是 <strong>cv2.resize 之后的帧尺寸</strong>（720, 1280）来计算 ratio，不是原始视频的宽高比。因为所有帧都已经是 1280×720 了，ratio 总是 720/1280 = 0.5625。</p>
+<h4 id="945-关键洞察这个设计假设所有训练视频都是横屏的">9.4.5 关键洞察：这个设计假设所有训练视频都是横屏的 </h4>
+<div class="mermaid">flowchart TD
+    subgraph LANDSCAPE["横屏视频 (如 832×480, 1920×1080)"]
+        L1["原始: 832×480\n宽&gt;高 ✓"] --&gt; L2["cv2.resize(1280,720)\n等比拉伸, 轻微变形"]
+        L2 --&gt; L3["collate_fn: ratio=0.56\n→ bucket '0.57'\n→ [768, 1344]"]
+        L3 --&gt; L4["✅ 横屏→横屏\n宽高比一致, 效果好"]
+    end
+
+    subgraph PORTRAIT["竖屏视频 (如 480×856, 256×480)"]
+        P1["原始: 480×856\n宽&lt;高 ✗"] --&gt; P2["cv2.resize(1280,720)\n严重水平拉伸!\n竖屏内容被压扁"]
+        P2 --&gt; P3["collate_fn: ratio=0.56\n→ bucket '0.57'\n→ [768, 1344]"]
+        P3 --&gt; P4["⚠️ 竖屏→横屏→竖屏\n内容被拉伸两次\n质量严重受损"]
+    end
+
+    style LANDSCAPE fill:#d4edda
+    style PORTRAIT fill:#ff6b6b,color:#fff
+</div><p><strong>这就是为什么你的自建数据（含大量竖屏 256×480 视频）在训练中表现不佳的又一个技术原因</strong>——代码设计时假设训练视频都是横屏的。竖屏视频在 cv2.resize 阶段被严重水平拉伸（人物和物体被压扁），虽然 collate_fn 的 bucket resize 会把尺寸调整回竖屏比例（[768, 1344] 是竖屏），但画面内容的变形已经发生，无法完全恢复。</p>
+<p>这也解释了为什么只有 11 个官方横屏视频训练效果反而更好——它们完美匹配代码的设计假设。</p>
+<h3 id="95-bucket-缩放机制详解-video_sample_size-的作用">9.5 Bucket 缩放机制详解（<code>--video_sample_size</code> 的作用） </h3>
+<h4 id="问题-video_sample_size1024-到底是干什么的">问题：<code>--video_sample_size=1024</code> 到底是干什么的？ </h4>
+<p><code>video_sample_size</code> 是<strong>所有 bucket 尺寸的统一缩放因子</strong>。它控制 collate_fn 中 bucket resize 的目标分辨率范围。</p>
+<p>Bucket 尺寸计算公式（在 collate_fn 中）：</p>
+<pre data-role="codeBlock" data-info="python" class="language-python python"><code>aspect_ratio_sample_size <span class="token operator">=</span> <span class="token punctuation">{</span>
+    key<span class="token punctuation">:</span> <span class="token punctuation">[</span>x <span class="token operator">/</span> <span class="token number">512</span> <span class="token operator">*</span> video_sample_size <span class="token operator">/</span> random_downsample_ratio 
+          <span class="token keyword keyword-for">for</span> x <span class="token keyword keyword-in">in</span> ASPECT_RATIO_512<span class="token punctuation">[</span>key<span class="token punctuation">]</span><span class="token punctuation">]</span> 
+    <span class="token keyword keyword-for">for</span> key <span class="token keyword keyword-in">in</span> ASPECT_RATIO_512<span class="token punctuation">.</span>keys<span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre><p><strong>为什么以 512 为基准？</strong> 因为 ASPECT_RATIO_512 中预定义的宽高值都是以 512 为参考分辨率设计的。乘以 <code>video_sample_size / 512</code> 就可以将这些值缩放到任意目标分辨率。</p>
+<h4 id="具体数字示例">具体数字示例 </h4>
+<p>假设 <code>video_sample_size=1024</code>, <code>random_downsample_ratio=1</code>：</p>
+<pre data-role="codeBlock" data-info="" class="language-text"><code>ASPECT_RATIO_512 原始定义:
+  '0.57': [384, 672]   ← 以 512 为基准的尺寸
+  '1.0':  [512, 512]
+  '1.75': [672, 384]
+
+缩放因子: 1024/512 = 2
+
+缩放后:
+  '0.57': [384×2, 672×2] = [768, 1344]    ← 竖屏, h&gt;w
+  '1.0':  [512×2, 512×2] = [1024, 1024]   ← 正方形
+  '1.75': [672×2, 384×2] = [1344, 768]    ← 横屏, w&gt;h ← 论文的 1344×768!
+</code></pre><p><strong>你的实际训练中</strong>：所有视频帧经过 cv2.resize 后都是 1280×720（ratio=0.5625），collate_fn 会选 bucket '0.57' → [768, 1344]（或由 random_downsample_ratio 扰动后的近似值）。</p>
+<p><strong>当 <code>random_downsample_ratio</code> 变化时</strong>：</p>
+<pre data-role="codeBlock" data-info="" class="language-text"><code>random_downsample_ratio=1:  bucket '0.57' = [768, 1344]
+random_downsample_ratio=2:  bucket '0.57' = [768/2, 1344/2] = [384, 672]
+random_downsample_ratio=0.75: bucket '0.57' = [768/0.75, 1344/0.75] ≈ [1024, 1792]
+</code></pre><p>训练中每个 batch 的 <code>random_downsample_ratio</code> 都可能不同，所以模型会在多种分辨率下训练，增强泛化能力。</p>
+<h3 id="96-你的训练数据最终都去了哪个分辨率">9.6 你的训练数据最终都去了哪个分辨率？ </h3>
+<p><strong>直接回答</strong>：</p>
+<ol>
+<li><strong>所有视频帧在经过 cv2.resize 后都变成了 1280×720 像素</strong>（这是一个中间格式）</li>
+<li><strong>在 collate_fn 中，根据 bucket 缩放，它们会被进一步 resize</strong></li>
+</ol>
+<p>由于你的所有视频经过 cv2.resize 后都是 1280×720（ratio=0.5625），collate_fn 会统一选择最接近的 bucket。对于 ratio=0.5625，最近的是 <strong>bucket '0.57'</strong>。</p>
+<p><strong>在 <code>video_sample_size=1024, random_downsample_ratio=1</code> 时</strong>：</p>
+<ul>
+<li>Bucket '0.57' = [768, 1344]</li>
+<li>最终送入 VAE 的分辨率 = <strong>768 × 1344</strong>（这是一个竖屏尺寸！h&gt;w）</li>
+</ul>
+<p><strong>在 <code>random_downsample_ratio</code> 变化时</strong>（因为 <code>--random_hw_adapt</code> 启用）：</p>
+<ul>
+<li>ratio=2 时: [384, 672]</li>
+<li>ratio=1 时: [768, 1344]</li>
+<li>ratio=0.75 时: [1024, 1792]</li>
+</ul>
+<p><strong>等等——768×1344 是竖屏？</strong> 没错。注意 ASPECT_RATIO_512 的格式是 [height, width]（在 collate_fn 中被当作 closest_size = [H, W]）。'0.57' 对应 height/width=0.57，即高度小于宽度。所以 [768, 1344] 表示 H=768, W=1344，<strong>这仍然是横屏</strong>（宽 &gt; 高）。</p>
+<blockquote>
+<p><strong>澄清 ASPECT_RATIO_512 的值顺序</strong>：<code>{ratio: [H, W]}</code>，其中 ratio = H/W。所以 '0.57': [384, 672] 表示 H=384, W=672, H/W=0.57。放大 2 倍后 [768, 1344]，H=768, W=1344，宽远大于高，是标准的横屏尺寸。</p>
+</blockquote>
+<p><strong>所以你的训练数据最终的送入 VAE 的分辨率范围是</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>random_downsample_ratio</th>
+<th>最终分辨率 (H×W)</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.0</td>
+<td>256 × 448</td>
+<td>最小（极端缩小）</td>
+</tr>
+<tr>
+<td>2.0</td>
+<td>384 × 672</td>
+<td>较小</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td><strong>768 × 1344</strong></td>
+<td>基准（= 1344×768 的转置表示）</td>
+</tr>
+<tr>
+<td>0.75</td>
+<td>1024 × 1792</td>
+<td>最大（极端放大）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话总结</strong>：你的所有训练数据最终都会通过 bucket 机制被 resize 到相近的分辨率范围（以 768×1344 为中心，通过 random_downsample_ratio 波动），因为 cv2.resize 已经把所有视频统一到了 1280×720 的中间格式，collate_fn 看到的所有帧 ratio 都相同。</p>
+<h3 id="97-为什么一定要两次-resize为什么不直接从原始分辨率分桶">9.7 为什么一定要两次 Resize？为什么不直接从原始分辨率分桶？ </h3>
+<p>这是你最核心的困惑。让我用一个完整的思维实验来解释。</p>
+<h4 id="为什么不能直接从原始分辨率分桶">为什么不能"直接从原始分辨率分桶"？ </h4>
+<p>你提出的方案——"根据原始视频分辨率将视频分配到不同 bucket，每个 bucket 用不同的 resize 参数直接处理"——在理论上是可行的。实际上，这就是很多视频训练框架采用的策略。但 FFGO 的训练代码没有这样做，原因是<strong>历史设计路径</strong>：</p>
+<div class="mermaid">flowchart TD
+    subgraph IDEAL["理想方案: 直接从原始分辨率分桶"]
+        I1["读视频 → 得到原始H,W"]
+        I2["根据原始 ratio 选 bucket"]
+        I3["直接 resize+centercrop 到 bucket 尺寸"]
+        I4["前4帧替换为 I_mix"]
+    end
+
+    subgraph ACTUAL["实际方案: 两步 resize"]
+        A1["读视频 → 得到原始H,W"]
+        A2["cv2.resize(1280,720) ← 先统一"]
+        A3["前4帧替换为 I_mix"]
+        A4["collate_fn 再 bucket resize"]
+    end
+
+    IDEAL -.- NOTE["理想方案的问题:\nI_mix 是固定尺寸的图像\n不同 bucket 的帧尺寸不同\n前4帧替换时, I_mix 需要动态适配每种bucket\n→ 代码会很复杂"]
+    
+    ACTUAL -.- NOTE2["实际方案的权衡:\n先把所有帧+I_mix 统一到同一画布\n→ 前4帧替换逻辑简单\n→ collate_fn再统一做bucket resize\n→ 代码简洁但引入了中间步骤"]
+
+    style IDEAL fill:#d4edda
+    style ACTUAL fill:#fff3cd
+</div><p><strong>根本原因</strong>：前 4 帧要被替换为 I_mix 参考图。I_mix 是一个<strong>固定分辨率的 PNG 文件</strong>（你提供的 <code>combined_images</code>）。如果不同视频在 <code>get_batch</code> 阶段就已经有不同的分辨率（因为去了不同的 bucket），那么插入 I_mix 时需要为每种分辨率做动态适配。先统一到 1280×720 画布上，前 4 帧替换和后续的 collate_fn 处理都变得简单。</p>
+<h4 id="那第一次-resize-会不会让原视频变形">那第一次 resize 会不会让原视频变形？ </h4>
+<p><strong>会的，但这在 FFGO 的设计中是"可接受的代价"。</strong></p>
+<p>因为 FFGO 假设所有训练视频都是<strong>横屏（landscape）<strong>的。对于横屏视频（如原始的 832×480, 1280×720, 1920×1080），<code>cv2.resize(1280, 720)</code> 只是</strong>等比例缩放或轻微拉伸</strong>，变形很小：</p>
+<pre data-role="codeBlock" data-info="" class="language-text"><code>横屏视频 (832×480, ratio=1.73):
+  832 → 1280 (1.54×), 480 → 720 (1.50×)
+  → 两个方向拉伸比例接近 (1.54 vs 1.50)
+  → 画面变形轻微
+
+横屏视频 (1920×1080, ratio=1.78):
+  1920 → 1280 (0.67×), 1080 → 720 (0.67×)
+  → 正好等比例缩小
+  → 零变形
+</code></pre><p>竖屏视频才是问题——但 FFGO 的训练数据中根本<strong>没有</strong>竖屏视频。</p>
+<h3 id="98-官方-11-个训练示例的实际参数">9.8 官方 11 个训练示例的实际参数 </h3>
+<h4 id="重要发现你的-ffgo_official_training_data-已经被你-resize-过了">重要发现：你的 <code>ffgo_official_training_data</code> 已经被你 resize 过了 </h4>
+<p><strong>FFGO 仓库原始训练数据</strong>（<code>FFGO-Video-Customization/Data/train/round2_mixed_videos_81_frames/</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>分辨率</strong></td>
+<td><strong>1280 × 720</strong></td>
+</tr>
+<tr>
+<td><strong>帧率</strong></td>
+<td>24 fps (大部分) / 23.976 fps (2个)</td>
+</tr>
+<tr>
+<td><strong>帧数</strong></td>
+<td><strong>81</strong></td>
+</tr>
+<tr>
+<td><strong>时长</strong></td>
+<td>3.375 秒</td>
+</tr>
+<tr>
+<td><strong>编码</strong></td>
+<td>MPEG-4 (mpeg4)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>你的 <code>ffgo_official_training_data</code></strong>（你预处理过的版本）：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>分辨率</strong></td>
+<td><strong>832 × 480</strong></td>
+</tr>
+<tr>
+<td><strong>帧率</strong></td>
+<td>24 fps</td>
+</tr>
+<tr>
+<td><strong>帧数</strong></td>
+<td>81</td>
+</tr>
+<tr>
+<td><strong>时长</strong></td>
+<td>3.375 秒</td>
+</tr>
+<tr>
+<td><strong>编码</strong></td>
+<td>MPEG-4 (mpeg4)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>对比结论</strong>：官方的训练视频本来就是 1280×720，不是 832×480。你（或你之前的某个处理步骤）把官方视频从 1280×720 resize 到了 832×480。这可能是为了"匹配 TI2V 5B 的预训练分辨率"而做的预处理，但实际上训练代码内部还会自己处理分辨率。</p>
+<h4 id="所以论文的意思是什么">所以论文的意思是什么？ </h4>
+<p>论文并没有要求你手动把视频预处理成 1344×768。论文的意思是：</p>
+<pre data-role="codeBlock" data-info="" class="language-text"><code>你提供: 视频文件 (任意分辨率，横屏) + I_mix 拼合首帧
+训练代码自动: 
+  1. cv2.resize → 1280×720 (中间格式)
+  2. Bucket resize → 1344×768 (最终训练分辨率，通过 video_sample_size=1024 实现)
+</code></pre><p><strong>论文中的 1344×768 是最终输入 Transformer 的分辨率，不是要求你准备的视频分辨率。</strong> 这个分辨率来自 <code>ASPECT_RATIO_512['0.57'] × video_sample_size/512 = [384, 672] × 2 = [768, 1344]</code>（即 W=1344, H=768）。</p>
+<h3 id="99-分辨率转换速查表">9.9 分辨率转换速查表 </h3>
+<h4 id="你的配置下的完整转换过程">你的配置下的完整转换过程 </h4>
+<p>以 <code>video_sample_size=1024</code> 为例，所有视频经过 cv2.resize 后都是 1280×720（ratio=0.5625），collate_fn 总是选 bucket '0.57' → [H=768, W=1344]。最终分辨率仅由 <code>video_sample_size</code> 和 <code>random_downsample_ratio</code> 决定，<strong>与原视频分辨率无关</strong>。</p>
+<pre data-role="codeBlock" data-info="" class="language-text"><code>固定公式:
+  最终 H = 384 × video_sample_size/512 / random_downsample_ratio
+        = 384 × 1024/512 / random_downsample_ratio
+        = 768 / random_downsample_ratio
+
+  最终 W = 672 × video_sample_size/512 / random_downsample_ratio
+        = 672 × 1024/512 / random_downsample_ratio
+        = 1344 / random_downsample_ratio
+</code></pre><h4 id="不同-random_downsample_ratio-下的最终训练分辨率">不同 random_downsample_ratio 下的最终训练分辨率 </h4>
+<table>
+<thead>
+<tr>
+<th>random_downsample_ratio</th>
+<th>最终 H×W</th>
+<th>≈ 等效名称</th>
+<th>出现概率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.00</td>
+<td>256 × 448</td>
+<td>极低分辨率</td>
+<td>低 (~5%)</td>
+</tr>
+<tr>
+<td>2.50</td>
+<td>307 × 538</td>
+<td>—</td>
+<td>低</td>
+</tr>
+<tr>
+<td>2.00</td>
+<td>384 × 672</td>
+<td>—</td>
+<td>低</td>
+</tr>
+<tr>
+<td>1.50</td>
+<td>512 × 896</td>
+<td>—</td>
+<td>中等</td>
+</tr>
+<tr>
+<td>1.25</td>
+<td>614 × 1075</td>
+<td>—</td>
+<td>中等</td>
+</tr>
+<tr>
+<td><strong>1.00</strong></td>
+<td><strong>768 × 1344</strong></td>
+<td><strong>≈ FFGO 论文的 1344×768</strong></td>
+<td><strong>最高 (~35%)</strong></td>
+</tr>
+<tr>
+<td>0.75</td>
+<td>1024 × 1792</td>
+<td>高分辨率</td>
+<td>中等</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>注意</strong>：<code>random_downsample_ratio</code> 的具体采样概率由 <code>_create_special_list()</code> 控制，ratio=1.0 的概率最高（75% start），其他值递减。</p>
+</blockquote>
+<h4 id="常见原视频分辨率--第一次-resize-的变形程度">常见原视频分辨率 → 第一次 resize 的变形程度 </h4>
+<p>虽然最终训练分辨率与原视频无关，但第一次 cv2.resize(1280,720) 的质量取决于原视频分辨率：</p>
+<table>
+<thead>
+<tr>
+<th>原视频分辨率</th>
+<th>宽高比</th>
+<th>H拉伸倍率</th>
+<th>W拉伸倍率</th>
+<th>变形程度</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1920×1080</strong></td>
+<td>1.78</td>
+<td>0.67×</td>
+<td>0.67×</td>
+<td>✅ 零变形（等比缩小）</td>
+<td><strong>★★★★★ 最佳</strong></td>
+</tr>
+<tr>
+<td><strong>1280×720</strong></td>
+<td>1.78</td>
+<td>1.00×</td>
+<td>1.00×</td>
+<td>✅ 零变形（不变）</td>
+<td><strong>★★★★★ 最佳</strong></td>
+</tr>
+<tr>
+<td><strong>960×540</strong></td>
+<td>1.78</td>
+<td>1.33×</td>
+<td>1.33×</td>
+<td>✅ 零变形（等比放大）</td>
+<td><strong>★★★★☆ 很好</strong></td>
+</tr>
+<tr>
+<td><strong>854×480</strong></td>
+<td>1.78</td>
+<td>1.50×</td>
+<td>1.50×</td>
+<td>✅ 零变形（等比放大）</td>
+<td><strong>★★★★☆ 好</strong></td>
+</tr>
+<tr>
+<td><strong>640×360</strong></td>
+<td>1.78</td>
+<td>2.00×</td>
+<td>2.00×</td>
+<td>⚠️ 等比但模糊</td>
+<td><strong>★★★☆☆ 可用</strong></td>
+</tr>
+<tr>
+<td><strong>832×480</strong></td>
+<td>1.73</td>
+<td>1.50×</td>
+<td>1.54×</td>
+<td>✅ 轻微变形（接近16:9）</td>
+<td><strong>★★★★☆ 推荐</strong></td>
+</tr>
+<tr>
+<td>640×480</td>
+<td>1.33</td>
+<td>1.50×</td>
+<td>2.00×</td>
+<td>❌ 明显变形（4:3→16:9）</td>
+<td><strong>★★☆☆☆ 不推荐</strong></td>
+</tr>
+<tr>
+<td>480×480</td>
+<td>1.00</td>
+<td>1.50×</td>
+<td>2.67×</td>
+<td>❌ 严重变形（正方形→16:9）</td>
+<td><strong>★☆☆☆☆ 不推荐</strong></td>
+</tr>
+<tr>
+<td>480×856</td>
+<td>0.56</td>
+<td>0.84×</td>
+<td>2.67×</td>
+<td>❌ 严重变形（竖屏→横屏）</td>
+<td><strong>★☆☆☆☆ 不推荐</strong></td>
+</tr>
+<tr>
+<td>256×480</td>
+<td>0.53</td>
+<td>1.50×</td>
+<td>5.00×</td>
+<td>❌ 极度变形 + 极度模糊</td>
+<td><strong>☆☆☆☆☆ 绝对不用</strong></td>
+</tr>
+</tbody>
+</table>
+<h4 id="你应该优先收集的分辨率">你应该优先收集的分辨率 </h4>
+<table>
+<thead>
+<tr>
+<th>优先级</th>
+<th>分辨率</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>第1优先</strong></td>
+<td><strong>1920×1080</strong> (1080P)</td>
+<td>16:9 等比缩小，零变形，有富余细节。最常见的高清视频格式</td>
+</tr>
+<tr>
+<td><strong>第1优先</strong></td>
+<td><strong>1280×720</strong> (720P)</td>
+<td>完美匹配 cv2.resize 目标，零变形</td>
+</tr>
+<tr>
+<td><strong>第2优先</strong></td>
+<td><strong>960×540</strong></td>
+<td>16:9，等比放大 1.33×，质量好</td>
+</tr>
+<tr>
+<td><strong>第2优先</strong></td>
+<td><strong>854×480</strong></td>
+<td>16:9，等比放大 1.5×，可接受</td>
+</tr>
+<tr>
+<td><strong>第3优先</strong></td>
+<td><strong>832×480</strong></td>
+<td>接近 16:9 (1.73 vs 1.78)，轻微变形，可接受</td>
+</tr>
+<tr>
+<td>不推荐</td>
+<td>各种非 16:9 分辨率</td>
+<td>变形严重，训练质量下降</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>一句话</strong>：找 16:9 的横屏视频，分辨率越高越好。最低不要低于 854×480。</p>
+</blockquote>
+<h3 id="910-最终确认你的训练数据的分辨率是统一的还是各不相同的">9.10 最终确认：你的训练数据的分辨率是统一的还是各不相同的？ </h3>
+<p><strong>直接回答</strong>：送入 VAE 的最终训练分辨率<strong>在每个 batch 内是统一的，但不同 batch 之间可能不同</strong>（由于 <code>random_downsample_ratio</code> 变化）。</p>
+<pre data-role="codeBlock" data-info="" class="language-text"><code>Batch 1: random_downsample_ratio=1.00 → 所有4个样本都是 768×1344
+Batch 2: random_downsample_ratio=1.25 → 所有4个样本都是 614×1075
+Batch 3: random_downsample_ratio=0.85 → 所有4个样本都是 904×1581
+...
+</code></pre><p><strong>不是固定 832×480。也不是所有 batch 都完全一样。</strong> 训练过程中模型会见到多种分辨率，这正是 <code>--random_hw_adapt</code> 的设计目的。</p>
+<hr>
+<h2 id="10-附录关键代码速查">10. 附录：关键代码速查 </h2>
+<h3 id="101-训练参数速查表">10.1 训练参数速查表 </h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>你的配置值</th>
+<th>在代码中的位置/作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--pretrained_model_name_or_path</code></td>
+<td><code>/home/.../Wan2.2-TI2V-5B</code></td>
+<td>预训练模型路径</td>
+</tr>
+<tr>
+<td><code>--config_path</code></td>
+<td><code>wan_civitai_5b.yaml</code></td>
+<td>VAE/Transformer/调度器配置</td>
+</tr>
+<tr>
+<td><code>--train_data_dir</code></td>
+<td><code>ffgo_mixed_training_data</code></td>
+<td>视频文件目录</td>
+</tr>
+<tr>
+<td><code>--train_data_meta</code></td>
+<td><code>train_data.json</code></td>
+<td>JSON 元数据</td>
+</tr>
+<tr>
+<td><code>--height</code> / <code>--width</code></td>
+<td>720 / 1280</td>
+<td>cv2.resize 目标尺寸</td>
+</tr>
+<tr>
+<td><code>--video_sample_size</code></td>
+<td>1024</td>
+<td>Bucket 尺寸基准</td>
+</tr>
+<tr>
+<td><code>--video_sample_n_frames</code></td>
+<td>81</td>
+<td>采样帧数</td>
+</tr>
+<tr>
+<td><code>--train_batch_size</code></td>
+<td>4</td>
+<td>Batch size</td>
+</tr>
+<tr>
+<td><code>--learning_rate</code></td>
+<td>1e-4</td>
+<td>学习率</td>
+</tr>
+<tr>
+<td><code>--rank</code> / <code>--network_alpha</code></td>
+<td>128 / 128</td>
+<td>LoRA rank 和 alpha</td>
+</tr>
+<tr>
+<td><code>--num_train_epochs</code></td>
+<td>82 (来自 config)</td>
+<td>训练 epoch 数</td>
+</tr>
+<tr>
+<td><code>--checkpointing_steps</code></td>
+<td>50</td>
+<td>Checkpoint 间隔</td>
+</tr>
+<tr>
+<td><code>--validation_steps</code></td>
+<td>50</td>
+<td>验证推理间隔</td>
+</tr>
+<tr>
+<td><code>--train_mode</code></td>
+<td><code>ti2v</code></td>
+<td>训练模式</td>
+</tr>
+<tr>
+<td><code>--boundary_type</code></td>
+<td><code>full</code></td>
+<td>单 Transformer（非 MoE）</td>
+</tr>
+<tr>
+<td><code>--enable_bucket</code></td>
+<td>✅</td>
+<td>启用 Bucket 采样</td>
+</tr>
+<tr>
+<td><code>--random_hw_adapt</code></td>
+<td>✅</td>
+<td>随机分辨率增强</td>
+</tr>
+<tr>
+<td><code>--training_with_video_token_length</code></td>
+<td>✅</td>
+<td>基于 token 长度的动态帧数</td>
+</tr>
+<tr>
+<td><code>--uniform_sampling</code></td>
+<td>✅</td>
+<td>均匀时间步采样</td>
+</tr>
+<tr>
+<td><code>--gradient_checkpointing</code></td>
+<td>✅</td>
+<td>节省显存</td>
+</tr>
+</tbody>
+</table>
+<h3 id="102-训练脚本中命令行拼接方式">10.2 训练脚本中命令行拼接方式 </h3>
+<pre data-role="codeBlock" data-info="bash" class="language-bash bash"><code><span class="token comment"># 实际的训练启动命令（简化版）</span>
+accelerate launch <span class="token parameter variable">--mixed_precision</span><span class="token operator">=</span><span class="token string">"bf16"</span> <span class="token punctuation">\</span>
+  scripts/wan2.2/train_lora_transition.py <span class="token punctuation">\</span>
+  <span class="token parameter variable">--config_path</span><span class="token operator">=</span><span class="token string">"config/wan2.2/wan_civitai_5b.yaml"</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--pretrained_model_name_or_path</span><span class="token operator">=</span><span class="token variable">$MODEL_NAME</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--train_data_dir</span><span class="token operator">=</span><span class="token variable">$DATASET_NAME</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--train_data_meta</span><span class="token operator">=</span><span class="token variable">$DATASET_META_NAME</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--height</span><span class="token operator">=</span><span class="token number">720</span> <span class="token parameter variable">--width</span><span class="token operator">=</span><span class="token number">1280</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--video_sample_size</span><span class="token operator">=</span><span class="token number">1024</span> <span class="token parameter variable">--image_sample_size</span><span class="token operator">=</span><span class="token number">1024</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--video_sample_n_frames</span><span class="token operator">=</span><span class="token number">81</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--train_batch_size</span><span class="token operator">=</span><span class="token number">4</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--num_train_epochs</span><span class="token operator">=</span><span class="token number">5000</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--learning_rate</span><span class="token operator">=</span>1e-04 <span class="token punctuation">\</span>
+  <span class="token parameter variable">--rank</span><span class="token operator">=</span><span class="token number">128</span> <span class="token parameter variable">--network_alpha</span><span class="token operator">=</span><span class="token number">128</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--train_mode</span><span class="token operator">=</span><span class="token string">"ti2v"</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--boundary_type</span><span class="token operator">=</span><span class="token string">"full"</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--enable_bucket</span> <span class="token parameter variable">--random_hw_adapt</span> <span class="token parameter variable">--training_with_video_token_length</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--uniform_sampling</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--gradient_checkpointing</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--output_dir</span><span class="token operator">=</span><span class="token string">"/path/to/output"</span>
+</code></pre><h3 id="103-训练日志中关注的关键指标">10.3 训练日志中关注的关键指标 </h3>
+<pre data-role="codeBlock" data-info="" class="language-text"><code>训练日志示例 (tensorboard / wandb):
+  train_loss:    0.xxx    ← 核心指标，应逐渐下降
+  step_loss:     0.xxx    ← 当前 step 的 loss
+  lr:            1e-4     ← 学习率（constant scheduler 不变）
+
+需要关注:
+  - loss 是否收敛（前几百步快速下降，之后缓慢下降）
+  - loss 是否异常振荡（可能是学习率太大或数据有问题）
+  - 验证样本的视频质量（主观判断）
+</code></pre><hr>
+<p><em>文档生成时间：2026-05-15</em><br>
+<em>基于 FFGO-Video-Customization 仓库代码 + VideoX-Fun 框架源码分析</em></p>
+
+      </div>
+      
+      
+    
+    
+    <script type="module">
+// TODO: If ZenUML gets integrated into mermaid in the future,
+//      we can remove the following lines.
+
+
+var MERMAID_CONFIG = ({"startOnLoad":false});
+if (typeof MERMAID_CONFIG !== 'undefined') {
+  MERMAID_CONFIG.startOnLoad = false
+  MERMAID_CONFIG.cloneCssStyles = false
+  MERMAID_CONFIG.theme = "default"
+}
+
+mermaid.initialize(MERMAID_CONFIG || {})
+if (typeof(window['Reveal']) !== 'undefined') {
+  function mermaidRevealHelper(event) {
+    var currentSlide = event.currentSlide
+    var diagrams = currentSlide.querySelectorAll('div.mermaid')
+    for (var i = 0; i < diagrams.length; i++) {
+      var diagram = diagrams[i]
+      if (!diagram.hasAttribute('data-processed')) {
+        mermaid.init(null, diagram, ()=> {
+          Reveal.slide(event.indexh, event.indexv)
+        })
+      }
+    }
+  }
+  Reveal.addEventListener('slidetransitionend', mermaidRevealHelper)
+  Reveal.addEventListener('ready', mermaidRevealHelper)
+  await mermaid.run({
+    nodes: document.querySelectorAll('div.mermaid')
+  })
+} else {
+  await mermaid.run({
+    nodes: document.querySelectorAll('div.mermaid')
+  })
+}
+</script>
+    
+    
+    
+  
+    </body></html>

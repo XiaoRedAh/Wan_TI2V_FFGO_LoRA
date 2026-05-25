@@ -1,0 +1,27 @@
+# =============================================================================
+# 量化评估配置
+#
+# 指定 模型 + 批次 → 自动定位评估结果目录 → 跑分
+# =============================================================================
+
+# ---- 评估目标：模型 + 批次 → 决定从哪个目录读视频 ----
+eval_run:
+  model: "ti2v_5b"             # "ti2v_5b" 或 "i2v_14b"
+  checkpoint: 650               # TI2V 时必填 (checkpoint step)；I2V 忽略
+  batch_id: 0                   # 批次编号 (0, 1, 2, ...)
+
+# ---- 数据路径 ----
+eval_json: /home/hxiaoap/pvtt_evaluation_datasets/edit_prompt/easy.json
+product_dir: /home/hxiaoap/pvtt_evaluation_datasets/product_images
+
+# ---- 各模型的评估输出根目录 ----
+output_base_ti2v: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/pvtt_eval_results
+output_base_i2v: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/pvtt_eval_i2v_results
+
+# ---- 跑分报告输出 ----
+reports_dir: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/metric_reports
+
+# ---- 指标设置 ----
+skip_frames: 4
+metrics: "clip_i,dino_i"        # comma-separated: clip_i, dino_i, vbench
+device: cuda

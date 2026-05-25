@@ -1,0 +1,11 @@
+platform: h800
+lora_path: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/models/ffgo_lora_ti2v5b_v2/checkpoint-600.safetensors
+infer_config: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/eval_compare_2samples.json
+output_dir: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/inference_results
+compare_lora_base: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/models/ffgo_lora_ti2v5b_v2
+compare_checkpoints: [500, 550, 600, 650, 700, 750, 800]
+compare_eval_config: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/eval_compare_2samples.json
+compare_output_base: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/inference_compare
+compare_platform: h800
+resolution_mode: match_source
+eval_json: /home/hxiaoap/pvtt_evaluation_datasets/edit_prompt/easy.json

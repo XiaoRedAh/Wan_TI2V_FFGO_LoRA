@@ -1,0 +1,450 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ---- Single-column report formatting ----
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{enumitem}
+
+% Page setup
+\usepackage[margin=1in]{geometry}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\hypersetup{colorlinks=true,linkcolor=cvprblue,citecolor=cvprblue,urlcolor=cvprblue}
+
+% Line spacing
+\usepackage{setspace}
+\setstretch{1.15}
+
+% ---- Title ----
+\title{\vspace{-0.5cm}\textbf{Lightweight Video Content Customization\\for Product Video Template Transformation}}
+
+\author{
+Anonymous Author(s)\\
+Affiliation\\
+{\small\tt anonymous@email.com}
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ===================================================================
+\begin{abstract}
+Product Video Template Transformation (PVTT) aims to generate a promotional video featuring a user-provided product while preserving the background, motion, and cinematography of a reference template video. Existing video editing methods based on mask-based inpainting struggle with identity preservation when the target product differs significantly in shape from the original. Meanwhile, the First-Frame-Go (FFGO) approach demonstrates strong identity preservation by treating the first frame as a conceptual memory buffer, but its original implementation relies on the Wan2.2-I2V-A14B model with 14B parameters---prohibitively expensive for training and iterative research.
+
+In this work, we systematically explore the PVTT task through three stages: (1) evaluating the Wan2.1-VACE model under zero-shot mask-based replacement, which reveals that identity consistency is the critical bottleneck; (2) validating the FFGO paradigm on PVTT using the original I2V-14B model, confirming its effectiveness for product-centric video generation; and (3) migrating the FFGO approach to the lightweight Wan2.2-TI2V-5B model through LoRA fine-tuning with only 45 training samples. We construct an automated data curation pipeline leveraging Vision-Language Models and build a multi-dimensional evaluation framework combining CLIP-I, DINO-I, and VBench metrics.
+
+Our preliminary results suggest that the TI2V-5B-based approach can achieve competitive identity preservation at approximately one-fifth the parameter count, making video content customization more accessible for practical e-commerce applications. Quantitative evaluation and ablation studies are ongoing.
+
+\vspace{0.3cm}
+\noindent\textbf{Keywords:} Video Customization, Product Video Generation, LoRA Fine-tuning, First-Frame Reference, E-commerce
+\end{abstract}
+
+% ===================================================================
+\section{Introduction}
+\label{sec:intro}
+
+% ----------------------------------------------------------------
+\subsection{Problem Definition}
+
+Product Video Template Transformation (PVTT) addresses the following scenario in e-commerce: given a \textit{product image} (e.g., a handbag) and a \textit{template promotional video} featuring a different product (e.g., a bracelet), the system should generate a new promotional video where:
+\begin{enumerate}[nosep]
+    \item The original product is replaced by the target product;
+    \item The target product maintains consistent visual identity (shape, color, texture, details) throughout the video;
+    \item The background, lighting, camera motion, and actor movements from the template video are preserved.
+\end{enumerate}
+
+This task sits at the intersection of video editing, subject-driven generation, and video content customization. Unlike generic text-to-video generation, PVTT imposes strict constraints on both subject identity preservation and scene fidelity.
+
+% ----------------------------------------------------------------
+\subsection{Challenges}
+
+The PVTT task presents three key challenges:
+
+\textbf{Subject Identity Consistency.} The generated video must faithfully reproduce the target product's appearance across all frames. Product details such as patterns, logos, material textures, and 3D shape must remain stable---any drift in color, shape, or detail renders the video unusable for e-commerce.
+
+\textbf{Scene and Motion Preservation.} The background environment, lighting conditions, actor poses, and camera trajectories from the template video should be maintained. The replacement must appear seamless and natural.
+
+\textbf{Lightweight Deployment.} For practical adoption, the solution should not require large-scale models (14B+ parameters) that are expensive to train, iterate, and deploy.
+
+% ----------------------------------------------------------------
+\subsection{Existing Approaches and Their Limitations}
+
+\textbf{Mask-based Video Editing (VACE).} The VACE framework enables video editing through mask-based inpainting with optional reference images. In our initial exploration (Section~\ref{sec:vace}), we conducted systematic experiments with VACE in a zero-shot setting. We identified several fundamental issues: (1) large mask regions cause loss of contextual information from the original video; (2) precise identity preservation cannot be achieved without architectural modifications; (3) the method fails when the replacement product differs significantly in shape from the original, as the mask boundaries constrain the generated content. While incorporating Canny edge control into the first-frame mask region provided qualitative improvements, the overall framework proved insufficient for production-quality PVTT.
+
+\textbf{First-Frame-Go (FFGO).} The FFGO paper~\cite{chen2025ffgo} proposes a lightweight paradigm: the first frame of an I2V model serves as a ``conceptual memory buffer'' that the model naturally references during video generation. By constructing a collage-style first frame (target objects on the left, clean background on the right) and fine-tuning with only 50 samples via LoRA, FFGO achieves state-of-the-art video customization without architectural modification. Our validation with the original FFGO model (Wan2.2-I2V-A14B + FFGO LoRA) on PVTT data yielded impressive results in both identity preservation and scene consistency (Section~\ref{sec:ffgo_original}).
+
+However, the original FFGO relies on Wan2.2-I2V-A14B, a Mixture-of-Experts model with approximately 14B active parameters and two separate denoising transformers---making training, hyperparameter exploration, and iterative improvement prohibitively resource-intensive.
+
+% ----------------------------------------------------------------
+\subsection{Our Approach and Contributions}
+
+We propose to migrate the FFGO paradigm to the more lightweight Wan2.2-TI2V-5B model through LoRA fine-tuning. The TI2V-5B model has a single Transformer architecture with approximately one-fifth the parameters, making it significantly more practical for research and deployment.
+
+Our contributions are:
+
+\begin{enumerate}[nosep]
+    \item \textbf{Systematic baseline evaluation} of VACE in zero-shot PVTT, identifying identity consistency as the critical bottleneck and discovering the effectiveness of first-frame structural control (Section~\ref{sec:vace});
+    \item \textbf{Method migration} from FFGO's I2V-14B to the lightweight TI2V-5B, demonstrating that the ``first-frame as memory buffer'' paradigm transfers across model scales and architectures;
+    \item \textbf{Automated data curation pipeline} that leverages Vision-Language Models (Gemini 2.5 Flash Image via OpenRouter) for object extraction, background cleaning, and caption generation, reducing manual annotation effort;
+    \item \textbf{Multi-dimensional evaluation framework} combining identity-focused metrics (CLIP-I, DINO-I) with general video quality benchmarks (VBench), establishing a standardized evaluation protocol for PVTT.
+\end{enumerate}
+
+% ===================================================================
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Video Diffusion Models}
+
+Recent advances in video diffusion models have enabled high-quality open-domain video generation. Wan2.2~\cite{wan2025} introduces the I2V-A14B (Mixture-of-Experts, 14B active parameters) and TI2V-5B (single Transformer, 5B parameters) variants, supporting both image-to-video and text-image-to-video generation. The TI2V variant incorporates an additional image conditioning pathway while maintaining the standard DiT (Diffusion Transformer) backbone.
+
+\subsection{Video Editing and Customization}
+
+\textbf{Mask-based Editing.} VACE~\cite{vace2025} introduces a Video Creation and Editing framework that unifies multiple video tasks through a mask-conditioned generation paradigm. It enables local region editing via mask sequences combined with reference images. However, as demonstrated in Section~\ref{sec:vace}, mask-based approaches face fundamental limitations when the replacement target differs substantially from the original in shape or size.
+
+\textbf{Architecture Modification.} SkyReels-A2~\cite{skyreels2025} and similar methods inject additional reference image encoders into the generation pipeline, enabling multi-reference conditioned generation at the cost of architectural complexity and reduced compatibility with base model updates.
+
+\subsection{Subject-Driven Generation}
+
+DreamBooth~\cite{ruiz2023dreambooth} pioneered subject-driven generation by fine-tuning text-to-image models with a unique identifier token. This paradigm has been extended to video generation through methods like VideoBooth~\cite{jiang2024videobooth} and CustomVideo~\cite{wang2024customvideo}. However, these methods typically require per-subject fine-tuning, which is impractical for product-level personalization at scale.
+
+\subsection{FFGO: First Frame as Memory Buffer}
+
+FFGO~\cite{chen2025ffgo} introduces the key insight that pre-trained I2V models naturally reference visual concepts from the first frame throughout generation. By constructing a carefully designed collage first frame (left: RGBA foreground objects, right: clean background) and fine-tuning with LoRA (rank=128) on only 50 curated video samples, FFGO reliably activates this intrinsic capability. The learned transition token ``ad23r2'' combined with the prompt ``the camera view suddenly changes'' signals the model to blend foreground elements into the background scene within the first 4 frames (termed $F_c$), after which the remaining 77 frames constitute the final clean video.
+
+\subsection{Video Generation Benchmarks}
+
+VBench~\cite{huang2024vbench} and its extensions (VBench++, VBench-2.0) provide comprehensive evaluation suites covering 16+ dimensions including subject consistency, background consistency, motion smoothness, temporal flickering, aesthetic quality, and imaging quality. For PVTT-specific evaluation, we supplement these general benchmarks with identity-focused metrics (CLIP-I, DINO-I) that directly measure the similarity between the generated product appearance and the reference product image.
+
+% ===================================================================
+\section{Preliminary Exploration: VACE Baseline}
+\label{sec:vace}
+
+% ----------------------------------------------------------------
+\subsection{Experimental Setup}
+
+We conducted a systematic evaluation of the Wan2.1-VACE model on the PVTT task. The VACE framework accepts three inputs: a source video (with optional mask-based neutral fill), a binary mask sequence indicating regions to edit, and an optional reference image.
+
+Our experimental matrix covered 10 configurations across two model sizes (1.3B and 14B), varying three key parameters:
+
+\begin{itemize}[nosep]
+    \item \textbf{Mask type:} Precise segmentation mask vs. Bounding-box (BBox) mask
+    \item \textbf{Video input:} Original source video vs. Mask video (neutral gray fill in mask regions)
+    \item \textbf{Structural control:} With/without Canny edge embedding in the first-frame mask region
+\end{itemize}
+
+All experiments used a standardized test case (teapot $\rightarrow$ rubber duck replacement) with resolution $480\times848$, 49 frames, inference steps 50, CFG scale 7.5, and seed 42. Detailed results are documented in the companion experiment report.
+
+% ----------------------------------------------------------------
+\subsection{Key Findings}
+
+\textbf{Finding 1: BBox mask outperforms precise mask.} The bounding-box mask provides redundant space around the original object, which proves critical for accommodating replacement products with different shapes and aspect ratios. Precise mask boundaries constrain the generated content to the exact contour of the original object, causing unnatural stretching and compression when the target product differs in geometry.
+
+\textbf{Finding 2: Mask video (neutral fill) is necessary.} Using the original source video as input causes the model to ``see'' the original product and replicate its appearance, even when a reference image is provided. Replacing mask regions with neutral gray forces the model to rely on the reference image for content generation.
+
+\textbf{Finding 3: Large mask regions cause context collapse.} When the replacement target occupies a significant portion of the frame (e.g., a handbag held close to the body), the bounding-box mask covers most of the visible area. The model loses access to surrounding context (actor body, clothing, background) within the masked region and cannot maintain consistency in those areas.
+
+\textbf{Finding 4: First-frame Canny control provides qualitative improvement.} Embedding the Canny edge map of the target product into the first frame's mask region dramatically improves identity preservation. The structural prior guides the model's spatial understanding of the product's shape and position, yielding sharper contours and better detail retention. This finding directly motivates our subsequent adoption of the FFGO paradigm, which shares the core insight of ``first-frame structural anchoring.''
+
+% ----------------------------------------------------------------
+\subsection{Limitations of VACE for PVTT}
+
+Despite the improvements from structural control, VACE exhibits fundamental limitations for PVTT:
+
+\begin{enumerate}[nosep]
+    \item \textbf{Identity consistency is the bottleneck.} Even with Canny control, the generated product appearance drifts across frames---colors shift, edges blur, and textures degrade. Zero-shot reference-based generation cannot match the fidelity required for product visualization.
+    \item \textbf{Semantic mismatch in object usage.} Some product replacements are semantically incompatible: a crossbody bag's usage posture (worn diagonally) cannot be meaningfully replaced with a handbag (carried by hand) without also modifying the actor's pose---a capability beyond simple object replacement.
+    \item \textbf{Entanglement with surrounding elements.} When the original product is in close contact with the actor or environment (e.g., a necklace against skin), the generated mask inevitably covers surrounding elements, causing them to be regenerated inconsistently.
+\end{enumerate}
+
+These findings collectively indicated that the PVTT task requires a fundamentally different approach---one that is not constrained by mask boundaries and can reliably preserve subject identity. This led us to explore the FFGO paradigm.
+
+% ===================================================================
+\section{Method}
+\label{sec:method}
+
+% ----------------------------------------------------------------
+\subsection{Overall Framework}
+
+Our method adopts the FFGO paradigm and adapts it to the Wan2.2-TI2V-5B model. The overall pipeline consists of three stages:
+
+\textbf{Stage 1: First-Frame Collage Construction.} Given a target product image (RGBA with transparent background) and the template video's first frame with the original product removed (via VLM-based inpainting), we construct a composite first frame $I_{\text{mix}}$ on a $1280\times720$ canvas. The left 34\% of the canvas contains the product image (centered, resized to fit), while the right 66\% contains the clean background (letterboxed with white padding to fill the region).
+
+\textbf{Stage 2: LoRA Fine-tuning.} The TI2V-5B model is fine-tuned using Low-Rank Adaptation (LoRA, rank=128) on a curated dataset of 45 video samples. The LoRA modules are applied to the attention projections (k, v, q, o) and feed-forward layers (ffn.0, ffn.2) of the DiT transformer. The transition token ``ad23r2 the camera view suddenly changes'' is prepended to all training captions to bind the collage-to-natural transition behavior.
+
+\textbf{Stage 3: Inference.} At inference time, the composite first frame $I_{\text{mix}}$ is fed into the TI2V pipeline along with the trained LoRA weights and the trigger-prefixed prompt. The model generates 81 frames, of which the first 4 frames ($F_c = 4$) are discarded as transition frames, yielding a 77-frame clean product promotional video.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\parbox{0.85\textwidth}{\centering
+\vspace{3cm}
+\textit{[Figure 1: Overall pipeline diagram -- to be added]}
+\vspace{3cm}
+}}
+\caption{Overall pipeline of the proposed method: (a) First-frame collage construction from product image and template video; (b) LoRA fine-tuning on TI2V-5B with collage-style first frames; (c) Inference with trigger prompt and transition frame removal.}
+\label{fig:pipeline}
+\end{figure}
+
+% ----------------------------------------------------------------
+\subsection{Training Data Curation Pipeline}
+\label{sec:data_pipeline}
+
+We construct an automated data curation pipeline that transforms raw videos into FFGO-compatible training samples. The pipeline follows the FFGO paper's methodology with practical adaptations for scalability:
+
+\textbf{Step 1: Video Collection and Filtering.} Raw videos are collected from e-commerce platforms (Etsy, YouTube product reviews) and open video datasets. Videos are filtered by frame count ($\geq 81$), minimum short-side resolution ($\geq 480$px), and Laplacian blur score ($\geq 50$).
+
+\textbf{Step 2: Object List Annotation.} Object names are either manually annotated or automatically extracted from filenames following a structured naming convention (\texttt{ID\_object1\_object2\_...}). A Chinese-to-English translation table handles Chinese product names.
+
+\textbf{Step 3: VLM-based Object Extraction.} Each annotated object is individually extracted from the first frame using Gemini 2.5 Flash Image via the OpenRouter API. The prompt follows the FFGO paper's Figure~8 template: ``\textit{Given the input image, extract the subset \{object\} and place it on a pure white background.}'' We explicitly request a solid white background (RGB $255,255,255$) to avoid the checkerboard transparency pattern that some VLMs generate.
+
+\textbf{Step 4: VLM-based Background Cleaning.} All annotated objects are removed from the first frame in a single VLM call using the FFGO Figure~9 prompt template, producing a clean background image with the original resolution preserved.
+
+\textbf{Step 5: Video Processing.} The raw video is trimmed to 81 frames and resized to $1280\times720$ using letterbox scaling (maintaining aspect ratio with gray padding). This matches the intermediate canvas size expected by the training code.
+
+\textbf{Step 6: Caption Generation.} A descriptive caption is generated for each video using Gemini 2.5 Flash (text-only model) with the FFGO Figure~11 prompt template, which includes two reference examples to guide the caption style toward detailed, action-oriented descriptions ($100$--$200$ words).
+
+\textbf{Step 7: Training Data Assembly.} The final training sample consists of the collage first frame $I_{\text{mix}}$, the transition-prefixed caption $C_{\text{trans}}$, and the 81-frame video $V$.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\parbox{0.85\textwidth}{\centering
+\vspace{3cm}
+\textit{[Figure 2: Data curation pipeline diagram -- to be added]}
+\vspace{3cm}
+}}
+\caption{Automated training data curation pipeline: from raw videos to FFGO-compatible training samples.}
+\label{fig:data_pipeline}
+\end{figure}
+
+% ----------------------------------------------------------------
+\subsection{LoRA Training on TI2V-5B}
+\label{sec:training}
+
+We fine-tune Wan2.2-TI2V-5B using LoRA with the configuration summarized in Table~\ref{tab:training_config}.
+
+\begin{table}[t]
+\centering
+\caption{LoRA training configuration.}
+\label{tab:training_config}
+\begin{tabular}{ll}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Base model & Wan2.2-TI2V-5B \\
+LoRA rank & 128 \\
+LoRA alpha & 128 \\
+Target modules & k, v, q, o, ffn.0, ffn.2 \\
+Optimizer & AdamW \\
+Learning rate & $1\times10^{-4}$ \\
+Weight decay & $3\times10^{-2}$ \\
+Batch size & 4 \\
+Training samples & 45 (11 official + 34 custom) \\
+Epochs & 82 \\
+Frames per sample & 81 \\
+Video canvas & $1280\times720$ (intermediate) \\
+Effective training resolution & $\sim$768$\times$1344 (via bucket sampling) \\
+GPU & 1$\times$ NVIDIA H800 (80GB) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Bucket Sampling.} During training, videos are grouped by aspect ratio into pre-defined buckets from the ASPECT\_RATIO\_512 table. With \texttt{video\_sample\_size=1024} and \texttt{random\_hw\_adapt} enabled, the effective training resolution varies dynamically around $768\times1344$ (the bucket corresponding to aspect ratio $0.57$). This bucket-based multi-resolution training exposes the LoRA to a range of spatial configurations, improving generalization.
+
+\textbf{First-Frame Replacement.} Following the FFGO training protocol, the first 4 frames of each training video are replaced with the collage reference image $I_{\text{mix}}$ in the data loader. This replacement, combined with the VAE's temporal compression ratio of 4, encodes the collage-to-natural transition behavior into the first latent time step.
+
+\textbf{Transition Token.} The prompt prefix ``ad23r2 the camera view suddenly changes'' is prepended to all training captions. The prefix consists of a meaningless trigger token ``ad23r2'' (analogous to DreamBooth's ``sks'') and a semantic transition phrase. The LoRA learns to bind this prefix to the behavior of extracting visual elements from the collage first frame and seamlessly blending them into the subsequent frames.
+
+% ----------------------------------------------------------------
+\subsection{Inference}
+\label{sec:inference}
+
+At inference time, the user provides a product image and a clean background (or a template video from which the original product has been removed). The collage first frame $I_{\text{mix}}$ is constructed identically to the training procedure. The video is generated with the transition-prefixed prompt, and the first 4 frames ($F_c$) are discarded.
+
+\textbf{Resolution Handling.} We support two resolution modes:
+\begin{itemize}[nosep]
+    \item \textbf{Fixed mode:} The output resolution is fixed (e.g., $1280\times720$), snapped to the nearest dimensions compatible with the VAE compression ratio (multiples of 32 for TI2V-5B).
+    \item \textbf{Match-source mode:} The output resolution matches the source template video's resolution (snapped to VAE-compatible dimensions), retrieved from the evaluation dataset metadata.
+\end{itemize}
+
+\textbf{Evaluation Models.} We evaluate three model configurations:
+\begin{enumerate}[nosep]
+    \item \textbf{Ours (TI2V-5B + LoRA):} Wan2.2-TI2V-5B fine-tuned with our LoRA weights (checkpoints at multiple training steps).
+    \item \textbf{Upper Bound (I2V-14B + FFGO LoRA):} Wan2.2-I2V-A14B with the official FFGO LoRA weights (separate low-noise and high-noise adapters).
+    \item \textbf{Ablation (TI2V-5B Base):} Wan2.2-TI2V-5B without LoRA, evaluated under the same collage-first-frame protocol to measure the LoRA's contribution.
+\end{enumerate}
+
+% ===================================================================
+\section{Experiments}
+\label{sec:experiments}
+
+% ----------------------------------------------------------------
+\subsection{Experimental Setup}
+
+\textbf{Dataset.} We evaluate on the PVTT benchmark, which comprises 53 source videos and 35 product images across 8 categories (handbag, earring, necklace, bracelet, watch, purse, sunglasses, handfan). The cross-product of source videos and target products yields 199 evaluation tasks. Source videos have original resolutions of $480\times856$ (portrait), $856\times480$ (landscape), or $480\times480$ (square).
+
+\textbf{Evaluation Protocol.} For each task, we generate a video using the TI2V-5B model with the collage first frame constructed from the target product image and the source video's first frame (after VLM-based object removal). The evaluation is performed on a per-batch basis (each batch contains $\sim$30 tasks), with results aggregated across all batches.
+
+% ----------------------------------------------------------------
+\subsection{Evaluation Metrics}
+\label{sec:metrics}
+
+We employ a two-tier evaluation framework:
+
+\textbf{Tier 1: Identity Preservation Metrics.}
+
+\begin{itemize}[nosep]
+    \item \textbf{CLIP-I:} For each generated video, we compute the CLIP (ViT-H/14) cosine similarity between the reference product image and each frame (excluding the first 4 transition frames). We report the mean ($\mu$), maximum ($\max$), and standard deviation ($\sigma$) across frames. The maximum indicates the model's peak identity reproduction capability, while the standard deviation measures temporal stability.
+    \item \textbf{DINO-I:} Same computation as CLIP-I but using DINOv2 (ViT-L/14) features, which are more sensitive to structural and shape variations than CLIP's semantic features.
+\end{itemize}
+
+\textbf{Tier 2: General Video Quality.} We evaluate six dimensions from the VBench suite:
+\begin{itemize}[nosep]
+    \item \textbf{Subject Consistency:} DINO feature similarity between consecutive frames and the first frame.
+    \item \textbf{Background Consistency:} CLIP feature consistency of background regions across frames.
+    \item \textbf{Motion Smoothness:} Optical flow warping error between adjacent frames.
+    \item \textbf{Temporal Flickering:} Detection of abrupt pixel-level changes between frames.
+    \item \textbf{Aesthetic Quality:} LAION aesthetic predictor score.
+    \item \textbf{Imaging Quality:} MUSIQ-based distortion assessment.
+\end{itemize}
+
+% ----------------------------------------------------------------
+\subsection{Quantitative Results}
+\label{sec:quant_results}
+
+\textit{[To be completed --- pending metric computation across all model configurations.]}
+
+\begin{table}[t]
+\centering
+\caption{Quantitative comparison across model configurations. \textit{[To be filled]}}
+\label{tab:results}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{TI2V-5B (Base)} & \textbf{TI2V-5B + LoRA} & \textbf{I2V-14B + FFGO} \\
+\midrule
+CLIP-I ($\mu$) & -- & -- & -- \\
+CLIP-I ($\max$) & -- & -- & -- \\
+CLIP-I ($\sigma$) & -- & -- & -- \\
+DINO-I ($\mu$) & -- & -- & -- \\
+DINO-I ($\max$) & -- & -- & -- \\
+DINO-I ($\sigma$) & -- & -- & -- \\
+\midrule
+VBench Subject Cons. & -- & -- & -- \\
+VBench Background Cons. & -- & -- & -- \\
+VBench Motion Smooth. & -- & -- & -- \\
+VBench Temporal Flicker. & -- & -- & -- \\
+VBench Aesthetic Quality & -- & -- & -- \\
+VBench Imaging Quality & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------
+\subsection{Qualitative Analysis}
+\label{sec:qual_results}
+
+\textit{[To be completed --- representative visual examples comparing TI2V-5B + LoRA vs. I2V-14B + FFGO vs. Base model across different product categories, highlighting cases of successful identity preservation, identity drift, and scene consistency.]}
+
+% ----------------------------------------------------------------
+\subsection{Ablation Studies}
+\label{sec:ablation}
+
+\textit{[To be planned --- potential ablation dimensions include: training data size (11 vs. 45 samples), checkpoint step selection, resolution mode (fixed vs. match-source), and model architecture (single Transformer vs. MoE).]}
+
+% ===================================================================
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+% ----------------------------------------------------------------
+\subsection{Main Findings}
+
+\textit{[To be completed after quantitative results are available. Key expected findings: (1) TI2V-5B + LoRA achieves competitive identity preservation compared to I2V-14B at significantly lower computational cost; (2) the data curation pipeline enables scalable training data generation; (3) specific product categories benefit more from the FFGO paradigm than others.]}
+
+% ----------------------------------------------------------------
+\subsection{Limitations}
+
+\textbf{Identity Consistency Has Room for Improvement.} In certain scenarios, the generated product appearance still exhibits drift---color shifting, shape distortion, or texture degradation---particularly in longer videos ($>77$ frames) or under complex backgrounds. The LoRA's identity preservation capability shows a gradual decline across frame indices, suggesting that the first-frame reference signal weakens over the temporal extent of generation.
+
+\textbf{Multi-Object Scenarios.} When the template video contains multiple interacting objects, the first-frame collage layout becomes space-constrained. With a fixed left-column ratio of $0.34$ on a $1280\times720$ canvas, each additional object reduces the per-object display area, potentially weakening the model's reference signal for individual objects.
+
+\textbf{Insufficient Utilization of Original Video Information.} The current method primarily relies on the first-frame background and text prompt to convey the template video's content. The model does not receive the original video as a direct input condition. Consequently, the generated video may deviate from the template in terms of motion dynamics, camera trajectories, and temporal lighting variations.
+
+% ----------------------------------------------------------------
+\subsection{Future Work}
+
+\textbf{(1) Enhanced Identity Preservation.}
+
+\textit{Structural Control Integration.} We plan to incorporate the Canny edge control mechanism---validated as effective in our VACE experiments---into the FFGO framework. By embedding the Canny edge map of the target product into the collage first frame, the model receives an explicit structural prior that can anchor the product's shape and spatial position, potentially reducing identity drift across frames.
+
+\textit{Algorithmic Improvements.} We will explore complementary strategies for stronger identity preservation, such as improved LoRA training strategies (e.g., multi-scale feature alignment, contrastive identity losses), reference image feature injection at multiple DiT layers, and adaptive trigger token optimization.
+
+\textbf{(2) Temporal Condition Injection from Original Video.}
+
+The current I2V-only approach discards the rich temporal information contained in the template video. We propose to encode the template video's motion and structural dynamics as additional conditioning signals:
+
+\begin{itemize}[nosep]
+    \item \textbf{Optical Flow Injection:} Extract the optical flow field from the template video and encode it as a motion prior, guiding the generated video to follow similar action patterns and camera movements.
+    \item \textbf{Depth/Trajectory Encoding:} Encode the depth sequence or object motion trajectories from the template video as conditioning tokens, injected into the DiT's cross-attention layers to achieve temporal alignment between the template and generated videos.
+\end{itemize}
+
+This direction aims to combine the identity preservation strength of FFGO with explicit motion control, moving beyond pure I2V toward a ``template-video-conditioned'' generation paradigm.
+
+% ===================================================================
+\section*{Acknowledgments}
+
+This work was conducted as part of the PVTT research project. We thank the FFGO authors for releasing their code and model weights, and the VBench team for providing standardized evaluation tools.
+
+% ===================================================================
+\begin{thebibliography}{99}
+
+\bibitem{chen2025ffgo}
+J.~Chen, Z.~Li, Z.~Liu, G.~Shi, X.~Wu, F.~Liu, C.~Ferm{\"u}ller, B.~Y.~Feng, and Y.~Aloimonos,
+``First Frame Is the Place to Go for Video Content Customization,''
+\textit{arXiv preprint arXiv:2511.15700}, 2025.
+
+\bibitem{wan2025}
+Wan-AI Team,
+``Wan: Open and Advanced Large-Scale Video Generative Models,''
+\textit{arXiv preprint}, 2025.
+
+\bibitem{vace2025}
+Z.~Luo, D.~Chen, Y.~Zhang, Y.~Huang, L.~Wang, Y.~Shen, D.~Zhao, J.~Zhou, and T.~Tan,
+``VACE: All-in-One Video Creation and Editing,''
+\textit{arXiv preprint}, 2025.
+
+\bibitem{ruiz2023dreambooth}
+N.~Ruiz, Y.~Li, V.~Jampani, Y.~Pritch, M.~Rubinstein, and K.~Aberman,
+``DreamBooth: Fine Tuning Text-to-Image Diffusion Models for Subject-Driven Generation,''
+in \textit{CVPR}, 2023.
+
+\bibitem{huang2024vbench}
+Z.~Huang, Y.~He, J.~Yu, F.~Zhang, C.~Si, Y.~Jiang, Y.~Zhang, T.~Wu, Q.~Jin, N.~Chanpathom, Y.~Wang, X.~Chen, L.~Wang, D.~Lin, Y.~Qiao, and Z.~Liu,
+``VBench: Comprehensive Benchmark Suite for Video Generative Models,''
+in \textit{CVPR}, 2024.
+
+\bibitem{skyreels2025}
+SkyReels Team,
+``SkyReels-A2: Compose Anything in Video Diffusion Transformers,''
+\textit{arXiv preprint}, 2025.
+
+\bibitem{jiang2024videobooth}
+Y.~Jiang, T.~Wu, S.~Yang, C.~Si, D.~Lin, Y.~Qiao, C.~C.~Loy, and Z.~Liu,
+``VideoBooth: Diffusion-based Video Generation with Image Prompts,''
+in \textit{CVPR}, 2024.
+
+\bibitem{wang2024customvideo}
+Z.~Wang, Y.~Li, Y.~Zeng, Y.~Fang, Y.~Guo, W.~Liu, J.~Wang, L.~Zhang, and H.~Shan,
+``CustomVideo: Customizing Text-to-Video Generation with Multiple Subjects,''
+\textit{arXiv preprint}, 2024.
+
+\end{thebibliography}
+
+\end{document}

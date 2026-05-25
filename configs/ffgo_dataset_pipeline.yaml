@@ -1,0 +1,48 @@
+input:
+  raw_videos_dir: ./data/raw/training/raw_videos
+  object_list_path: ./data/raw/training/object_list.jsonl
+
+output:
+  output_dir: ./data/prepared/training
+  logs_root: ./logs/pipeline_runs
+
+process:
+  target_resolution: 1280x720
+  target_frames: 81
+  fps: 24
+  trigger: "ad23r2 the camera view suddenly changes. "
+  min_short_side: 480
+  blur_threshold: 50.0
+  preview_samples: 8
+  sample_seed: 42
+  left_column_ratio: 0.34
+  max_objects_per_video: 6
+  normalize_filenames: false
+  rename_in_place: true
+  rename_prefix: "video_"
+  rename_digits: 6
+  update_mode: incremental
+
+vlm:
+  enabled: true
+  # ---- provider 选择 ------------------------------------------------
+  #   "openrouter"  — OpenRouter 聚合网关（默认，支付宝/微信可充值）
+  #   "gemini"      — Google 官方 Gemini API（需境外信用卡）
+  provider: "openrouter"
+  # ---- API key -----------------------------------------------------
+  #   留空则自动从环境变量读取:
+  #     openrouter → OPENROUTER_API_KEY
+  #     gemini     → GOOGLE_API_KEY
+  #   Google 官方 key (provider=gemini 时使用):
+  #   api_key: "YOUR_GOOGLE_API_KEY"
+  api_key: "YOUR_OPENROUTER_API_KEY"
+  # ---- 模型选择 ----------------------------------------------------
+  #   OpenRouter 需要 "provider/" 前缀, Gemini 官方 API 不需要
+  image_model: "google/gemini-2.5-flash-image"
+  text_model: "google/gemini-2.5-flash"
+  # ---- 速率限制 ----------------------------------------------------
+  rate_limit_sec: 4.0
+
+sam2:
+  enabled: false
+  command_template: "python path/to/sam2_infer.py --input {input_image} --output {output_rgba}"

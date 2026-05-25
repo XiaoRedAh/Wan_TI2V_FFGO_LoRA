@@ -1,0 +1,8 @@
+platform: h800
+batch_id: 0
+eval_lora_base: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/models/ffgo_lora_ti2v5b_v2
+eval_lora_steps: [650]
+eval_prepared_dir: /home/hxiaoap/pvtt_eval_ffgo_prepared/infer_configs
+output_base: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/pvtt_eval_results
+eval_json: /home/hxiaoap/pvtt_evaluation_datasets/edit_prompt/easy.json
+resolution_mode: match_source

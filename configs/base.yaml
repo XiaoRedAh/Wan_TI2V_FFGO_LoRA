@@ -1,0 +1,12 @@
+model: wan2.2-ti2v-5b
+resolution:
+  width: 832
+  height: 480
+train:
+  frames: 81
+  batch_size: 1
+  grad_accum: 4
+  lr: 1e-4
+  weight_decay: 3e-2
+  checkpoint_steps: 50
+  validation_steps: 50

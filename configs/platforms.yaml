@@ -1,0 +1,16 @@
+h800:
+  workdir: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/FFGO-Video-Customization/VideoX-Fun
+  model_dir: /home/hxiaoap/models/Wan2.2-TI2V-5B
+  conda_env: /home/hxiaoap/.conda/envs/ffgo_train
+  dataset_official: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/ffgo_official_training_data
+  dataset_custom: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/ffgo_build_training_data
+  dataset_mixed: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/ffgo_mixed_training_data
+  outputs_root: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/models
+rtx5090:
+  workdir: /data/xiaohongrui/FFGO-Video-Customization/VideoX-Fun
+  model_dir: /data/xiaohongrui/models/Wan2.2-TI2V-5B
+  conda_env: /data/xiaohongrui/.conda/envs/ffgo_train
+  dataset_official: /data/xiaohongrui/ffgo_official_training_data
+  dataset_custom: /data/xiaohongrui/ffgo_build_training_data
+  dataset_mixed: /data/xiaohongrui/ffgo_mixed_training_data
+  outputs_root: /data/xiaohongrui/models

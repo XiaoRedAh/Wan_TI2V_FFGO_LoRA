@@ -1,0 +1,15 @@
+# Core (VideoX-Fun)
+-r FFGO-Video-Customization/VideoX-Fun/requirements.txt
+
+# Data prep and utilities
+opencv-python
+pillow
+numpy
+pyyaml
+requests
+
+# Eval and metrics (optional)
+transformers
+vbench
+tqdm
+simple-lama-inpainting

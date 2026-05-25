@@ -1,0 +1,20 @@
+# I2V-14B FFGO 原论文评估配置
+platform: h800
+batch_id: 0
+
+# ---- 模型 ----
+model_dir: /home/hxiaoap/models/Wan2.2-I2V-A14B
+config_path: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/FFGO-Video-Customization/VideoX-Fun/config/wan2.2/wan_civitai_i2v.yaml
+workdir: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/FFGO-Video-Customization/VideoX-Fun
+
+# ---- FFGO 官方 LoRA（双文件，MoE low + high） ----
+lora_low: /home/hxiaoap/models/FFGO-Lora-Adapter/10_LargeMixedDatset_wan_14bLow_f81_LongCaption_StartMatch_run_r128_a128_3obj_Longrun_B4/checkpoint-600.safetensors
+lora_high: /home/hxiaoap/models/FFGO-Lora-Adapter/10_LargeMixedDatset_wan_14bHigh_f81_LongCaption_StartMatch_run_r128_a128_3obj_Longrun_B4/checkpoint-600.safetensors
+
+# ---- 评估 ----
+eval_prepared_dir: /home/hxiaoap/pvtt_eval_ffgo_prepared/infer_configs
+output_base: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/pvtt_eval_i2v_results
+resolution: 832x480
+eval_json: /home/hxiaoap/pvtt_evaluation_datasets/edit_prompt/easy.json
+resolution_mode: fixed
+frames: 81

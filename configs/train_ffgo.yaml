@@ -1,0 +1,11 @@
+platform: h800
+config_path: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/FFGO-Video-Customization/VideoX-Fun/config/wan2.2/wan_civitai_5b.yaml
+workdir: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/FFGO-Video-Customization/VideoX-Fun
+model_dir: /home/hxiaoap/models/Wan2.2-TI2V-5B
+dataset_dir: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/data/prepared/training
+dataset_meta: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/data/prepared/training/train_data.json
+output_dir: /home/hxiaoap/Wan_TI2V_FFGO_LoRA/models/ffgo_lora_ti2v5b_v2
+rank: 128
+network_alpha: 128
+frames: 81
+epochs: 82
